@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="88" fill="#07101c"/>
+<path d="M256 42 430 112v132c0 112-70 185-174 226C152 429 82 356 82 244V112Z" fill="#102b4d" stroke="#d8eaff" stroke-width="18"/>
+<path d="M256 88 385 140v104c0 84-49 145-129 181-80-36-129-97-129-181V140Z" fill="#153d68" stroke="#4d9ee8" stroke-width="8"/>
+<circle cx="256" cy="228" r="92" fill="#eef6ff" stroke="#07101c" stroke-width="12"/>
+<path d="m256 166 38 27-14 44h-48l-14-44Zm-58 45 31 26-12 42-45 3-20-39Zm116 0 46 32-20 39-45-3-12-42ZM205 298l43 5 8 44-39 24-37-29Zm102 0 25 44-37 29-39-24 8-44Z" fill="#10223d"/>
+<text x="256" y="426" text-anchor="middle" font-family="Arial, sans-serif" font-size="54" font-weight="900" fill="#eef6ff">RFM</text>
+</svg>
