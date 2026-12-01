@@ -1,0 +1,12 @@
+RETRO FUTSAL MANAGER — V1.35
+
+Ficheiros da versão PWA. Para publicar no GitHub/Vercel, coloca TODOS estes ficheiros na raiz do repositório, substituindo os ficheiros com o mesmo nome:
+- index.html
+- retro-futsal-manifest.json
+- retro-futsal-sw.js
+- retro-futsal-icon-192.png
+- retro-futsal-icon-512.png
+
+O site deve servir por HTTPS para permitir a instalação PWA. Depois do commit, aguarda que o Vercel termine o deployment. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.35.
+
+NOTA: a carreira nova deve ser criada como perfil separado. Não apagues manualmente os dados da V1.34.

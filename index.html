@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#10223d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Retro Futsal Manager">
 <link rel="manifest" href="retro-futsal-manifest.json"><link rel="apple-touch-icon" href="retro-futsal-icon-192.png">
-<title>Retro Futsal Manager · V1.34</title>
+<title>Retro Futsal Manager · V1.35</title>
 <style>
 :root{
   --bg:#07101c;
@@ -585,7 +585,7 @@ table{width:100%;border-collapse:collapse;min-width:640px}th{background:#071320;
  <div class="form-group"><label>Potencial máximo</label><select id="p-potential-tier"><option value="Amador">Amador</option><option value="Regional">Regional</option><option value="Nacional">Nacional</option><option value="Continental">Continental</option><option value="Classe Mundial">Classe Mundial</option></select><p class="muted" style="font-size:11px;margin:4px 0 0">Define o teto de evolução deste atleta. O potencial dos jogadores do teu plantel é conhecido.</p></div>
  <div class="form-group"><label>Tom de pele</label><select id="p-skin"><option value="#fde0cc">Muito claro</option><option value="#f5cba7">Claro</option><option value="#d49b7f">Moreno</option><option value="#a06c49">Escuro</option><option value="#6b4423">Profundo</option></select></div>
  <div class="form-group"><label>Cabelo</label><select id="p-hair"><option value="#1c1c1c">Preto</option><option value="#5c3317">Castanho</option><option value="#d4ac0d">Loiro</option><option value="#a04000">Ruivo</option><option value="#85929e">Grisalho</option><option value="#ffffff">Branco</option></select></div>
- <div class="form-group"><label>Estilo</label><select id="p-feature"><option value="classic">Clássico</option><option value="beard">Barba</option><option value="headband">Fita na testa</option><option value="fade">Fade</option><option value="cap">Gorro / Viseira</option><option value="glasses">Óculos</option></select></div>
+ <div class="form-group"><label>Estilo</label><select id="p-feature"><option value="classic">Clássico</option><option value="beard">Barba</option><option value="headband">Fita na testa</option><option value="fade">Fade</option><option value="cap">Gorro / Viseira</option><option value="glasses">Óculos</option><option value="longhair">Cabelo comprido</option><option value="ponytail">Rabo de cavalo</option><option value="curly">Caracóis</option><option value="bun">Coque</option></select></div>
  <div class="flex" style="justify-content:flex-end"><button type="button" class="secondary-btn" onclick="closePlayerModal()">Cancelar</button><button type="button" class="primary-btn" onclick="savePlayerModal()">Guardar</button></div>
 </div></div>
 
@@ -608,7 +608,7 @@ const CUP_ROUNDS_MAP={
 };
 const FIRST=["João","Pedro","Tiago","Rui","André","Miguel","Diogo","Ricardo","Bruno","Gonçalo","David","Luís","Nuno","Tomás","Martim","Afonso","Duarte","Francisco"];
 const LAST=["Silva","Costa","Pinto","Ferreira","Rocha","Oliveira","Santos","Sousa","Dias","Neves","Marques","Alves","Lopes","Moreira"];
-const SKINS=["#fde0cc","#f5cba7","#d49b7f","#a06c49","#6b4423"], HAIRS=["#1c1c1c","#5c3317","#d4ac0d","#a04000","#85929e","#ffffff"], FEATURES=["classic","beard","headband","fade","cap","glasses"];
+const SKINS=["#fde0cc","#f5cba7","#d49b7f","#a06c49","#6b4423"], HAIRS=["#1c1c1c","#5c3317","#d4ac0d","#a04000","#85929e","#ffffff"], FEATURES=["classic","beard","headband","fade","cap","glasses","longhair","ponytail","curly","bun"];
 const POTENTIALS=[{id:"Amador",cap:57,label:"Amador"},{id:"Regional",cap:68,label:"Regional"},{id:"Nacional",cap:79,label:"Nacional"},{id:"Continental",cap:90,label:"Continental"},{id:"Classe Mundial",cap:99,label:"Classe Mundial"}];
 const STAT_LABELS={vel:"Velocidade",dri:"Drible",rem:"Remate",def:"Defesa",pas:"Passe",fis:"Físico"};
 
@@ -678,7 +678,7 @@ function createPlayer(id,pos){
 }
 function freshState(club,coach,c1,c2){
   return{
-    version:7.4,isConfigured:true,clubName:club,coachName:coach,color1:c1,color2:c2,
+    version:7.5,isConfigured:true,clubName:club,coachName:coach,color1:c1,color2:c2,
     budget:300000,season:1,division:3,round:1,coachLevel:1,coachXP:0,coachNextXP:100,coachPoints:0,
     coachPerks:{
       fitness:0,
@@ -696,16 +696,66 @@ function freshState(club,coach,c1,c2){
     playedRounds:[],nextId:1,
     userStats:{j:0,v:0,e:0,d:0,gm:0,gs:0,pts:0},
     career:{played:0,wins:0,draws:0,losses:0,goalsFor:0,goalsAgainst:0,promotions:0,cupsWon:0},
+    leagueWorld:null,seasonHistory:[],managerReputation:1,divisionSeasons:{1:0,2:0,3:0},
     lastLog:"",scoutLevel:1,scoutCandidates:[],inbox:[],liveMatch:null
   };
 }
-function newTeams(){
-  let names=[
-    "GD Os Unidos","ACR Juventude","SC Estrela Norte","Águias da Serra",
-    "Valongo Futsal","CD Académico","FC Bairro Novo","Sporting de Gondomar",
-    "AD Rio Tinto","CF Ermesinde","Boavista Futsal"
-  ];
-  return names.map((name,i)=>({id:"r"+i,name,rating:rand(55,65),j:0,v:0,e:0,d:0,gm:0,gs:0,pts:0}));
+const DIVISION_CLUBS={
+  1:["Sporting CP","SL Benfica","SC Braga","Rio Ave FC","Leões de Porto Salvo","AD Fundão","Eléctrico FC","FC Famalicão","SCU Torreense","Ferreira do Zêzere","Portimonense SC"],
+  2:["CS Marítimo","Valpaços FC","ADC Nogueiró e Tenões","Amigos de Cerva","GCR Nun'Álvares","AD Jorge Antunes","ADCR Caxinas Poça Barca","FC Paços de Ferreira","Arsenal da Maia","AD Módicus Sandim","Lusitânia de Lourosa"],
+  3:["Balantuna","EDC Gondomar","Pinheirense","JD Gondomar","Gondomar Futsal","Retira","Rebordosa","Ordem","Teibas","Gandra","FC Porto SAD"]
+};
+const DIVISION_RATINGS={1:[76,86],2:[65,75],3:[53,64]};
+const DIVISION_COMPETITION={1:"Liga de Elite",2:"Campeonato Nacional",3:"Campeonato Distrital"};
+function makeClub(name,division,index){
+  let range=DIVISION_RATINGS[division]||DIVISION_RATINGS[3];
+  let rating=rand(range[0],range[1]);
+  if(name==="FC Porto SAD") rating=division===3?78:division===2?82:88;
+  return {id:`d${division}_${String(name).toLowerCase().replace(/[^a-z0-9]+/g,'_')}`,name,rating,j:0,v:0,e:0,d:0,gm:0,gs:0,pts:0,division};
+}
+function createLeagueWorld(){
+  return {1:DIVISION_CLUBS[1].map((n,i)=>makeClub(n,1,i)),2:DIVISION_CLUBS[2].map((n,i)=>makeClub(n,2,i)),3:DIVISION_CLUBS[3].map((n,i)=>makeClub(n,3,i)),reserves:["Académico Sangemil","Granja","JD Gaia","Alfenense"],portoProgress:0};
+}
+function newTeams(s=state){
+  if(!s)return DIVISION_CLUBS[3].map((n,i)=>makeClub(n,3,i));
+  if(!s.leagueWorld)s.leagueWorld=createLeagueWorld();
+  let div=clamp(Number(s.division)||3,1,3),clubs=s.leagueWorld[div]||[];
+  return clubs.slice(0,11).map((t,i)=>({...t,j:0,v:0,e:0,d:0,gm:0,gs:0,pts:0}));
+}
+function resetTeamStats(t){return {...t,j:0,v:0,e:0,d:0,gm:0,gs:0,pts:0};}
+function updateWorldAfterSeason(completedDivision=state.division){
+  if(!state.leagueWorld)state.leagueWorld=createLeagueWorld();
+  const world=state.leagueWorld, div=completedDivision;
+  // Registar a divisão inicial do FC Porto para impedir uma dupla subida na mesma época.
+  const portoOriginalDivision=[1,2,3].find(d=>(world[d]||[]).some(t=>t.name==="FC Porto SAD"))||3;
+  // Guardar o desempenho dos clubes da divisão atual antes das movimentações.
+  world[div]=state.teams.map(t=>({...t,division:div}));
+  // Dois clubes sobem e dois descem entre divisões, mantendo onze adversários por série.
+  for(let lower=3;lower>=2;lower--){
+    const upper=lower-1;
+    if(lower!==div && upper!==div)continue;
+    let low=(world[lower]||[]).slice(),up=(world[upper]||[]).slice();
+    if(low.length<11||up.length<11)continue;
+    const lowSorted=[...low].sort((a,b)=>(b.pts||0)-(a.pts||0)||(b.gm-b.gs)-(a.gm-a.gs));
+    const upSorted=[...up].sort((a,b)=>(a.pts||0)-(b.pts||0)||(a.gm-a.gs)-(b.gm-b.gs));
+    let promoted=lowSorted.slice(0,2),relegated=upSorted.slice(0,2);
+    if(promoted.length===2&&relegated.length===2){
+      world[lower]=low.filter(t=>!promoted.some(x=>x.id===t.id)).concat(relegated.map(t=>resetTeamStats({...t,division:lower,rating:clamp(t.rating-1,50,82)})));
+      world[upper]=up.filter(t=>!relegated.some(x=>x.id===t.id)).concat(promoted.map(t=>resetTeamStats({...t,division:upper,rating:clamp(t.rating+1,55,90)})));
+    }
+  }
+  // O projeto FC Porto SAD progride uma divisão por época, sem dupla subida.
+  let portoDivision=[1,2,3].find(d=>(world[d]||[]).some(t=>t.name==="FC Porto SAD"));
+  const portoAlreadyPromoted=portoDivision===portoOriginalDivision-1;
+  if(portoDivision>1&&!portoAlreadyPromoted){
+    let idx=world[portoDivision].findIndex(t=>t.name==="FC Porto SAD");
+    if(idx>=0){let porto=world[portoDivision].splice(idx,1)[0];let target=portoDivision-1;let replaced=world[target].pop();if(replaced)world[portoDivision].push(resetTeamStats({...replaced,division:portoDivision}));world[target].push(resetTeamStats({...porto,division:target,rating:Math.min(90,porto.rating+4)}));}
+  }
+  // Se uma série perdeu o número de clubes por movimentação especial, completa com reservas.
+  for(let d=1;d<=3;d++){
+    while(world[d].length<11){let name=d===3?(world.reserves.shift()||`Clube Convidado ${world[d].length+1}`):`Clube ${d}B ${world[d].length+1}`;world[d].push(makeClub(name,d,world[d].length));}
+    world[d]=world[d].slice(0,11);
+  }
 }
 
 function addInboxMessage(msg){
@@ -1969,6 +2019,15 @@ function showNewCareer(){
   }
 }
 
+function boardObjective(division,season,divisionSeasons={}){
+  const years=Number(divisionSeasons[division]||0);
+  if(division===3)return {title:"Lutar pela subida",detail:"A direção espera que termines nos dois primeiros lugares e conquistes a promoção.",type:"promotion"};
+  if(division===2&&years===0)return {title:"Garantir a manutenção",detail:"Na época de estreia na 2.ª Divisão, o objetivo é evitar os dois últimos lugares.",type:"survival"};
+  if(division===2&&years===1)return {title:"Consolidar na primeira metade",detail:"Terminar entre os seis primeiros classificados.",type:"top6"};
+  if(division===2)return {title:"Lutar pela subida",detail:"Depois de consolidar o clube, a direção espera que termines nos dois primeiros lugares.",type:"promotion"};
+  if(division===1&&years<=1)return {title:"Consolidar entre os melhores",detail:"Terminar entre os seis primeiros classificados da divisão principal.",type:"top6"};
+  return {title:"Lutar pelo título",detail:"Terminar nos dois primeiros lugares e disputar o título.",type:"promotion"};
+}
 function createCareer(){
   try{
     let club=($("setup-club")?$("setup-club").value:"").trim();
@@ -1982,23 +2041,20 @@ function createCareer(){
     selectedCalendarRound=null;
     selectedTeamHistory=null;
     state=freshState(club,coach,c1,c2);
-    state.directionObjective=pick([
-      {title:"Evitar a descida",detail:"Terminar a época fora dos dois últimos lugares.",type:"survival"},
-      {title:"Ficar na primeira metade",detail:"Terminar entre os seis primeiros classificados.",type:"top6"},
-      {title:"Lutar pela subida",detail:"Terminar nos dois primeiros lugares.",type:"promotion"},
-      {title:"Desenvolver o plantel",detail:"Fazer evoluir pelo menos 5 jogadores durante a época.",type:"development"}
-    ]);
+    state.directionObjective=boardObjective(state.division,1,state.divisionSeasons);
+    state.leagueWorld=createLeagueWorld();
     let positions=["GR","GR","FIX","FIX","ALA","ALA","ALA","PIV","PIV","ALA"];
     positions.forEach(pos=>state.players.push(createPlayer(state.nextId++,pos)));
     autoPickBestFive();
-    state.teams=newTeams();
+    state.teams=newTeams(state);
+    state.leagueWorld[state.division]=state.teams.map(t=>({...t,division:state.division}));
     buildFixtures();
     buildCupFixtures();
-    state.scoutCandidates=Array.from({length:10},(_,i)=>createScoutCandidate(i));
+    state.scoutCandidates=Array.from({length:33},(_,i)=>createScoutCandidate(i,["Campeonato Distrital","Campeonato Nacional","Liga de Elite"][i%3]));
     addInboxMessage({
       type:"info",
       title:`🏟️ Bem-vindo ao ${club}`,
-      body:`A direção confiou-te o comando técnico na 3.ª Divisão. Usa o <strong>Plantel</strong> para gerir transferíveis, o <strong>Mercado</strong> para pesquisar reforços e os <strong>Olheiros</strong> para analisar potenciais.`
+      body:`A direção confiou-te o comando técnico na 3.ª Divisão. O FC Porto SAD é um projeto especial que procura subir de divisão. Usa o <strong>Plantel</strong> para gerir transferíveis, o <strong>Mercado</strong> para pesquisar reforços e os <strong>Olheiros</strong> para analisar potenciais.`
     });
     if(!profiles.includes(currentProfile)){
       profiles.push(currentProfile);
@@ -2015,7 +2071,7 @@ function createCareer(){
 }
 
 function normalizeState(s){
-  s.version=7.4;
+  s.version=7.5;
   s.awaitingWeekAdvance=!!s.awaitingWeekAdvance;
   s.directionObjective=s.directionObjective||{title:"Evitar a descida",detail:"Terminar a época fora dos dois últimos lugares.",type:"survival"};
   s.division=s.division||3;
@@ -2028,6 +2084,10 @@ function normalizeState(s){
   if(!Number.isFinite(Number(s.coachPerks.assistant))) s.coachPerks.assistant=Number(s.coachPerks.attack)||0;
   s.coachPerks.assistant=Math.max(Number(s.coachPerks.assistant)||0,Number(s.coachPerks.attack)||0);
   s.reputation=s.reputation||1;
+  s.leagueWorld=s.leagueWorld||createLeagueWorld();
+  s.seasonHistory=Array.isArray(s.seasonHistory)?s.seasonHistory:[];
+  s.managerReputation=Number(s.managerReputation)||Number(s.reputation)||1;
+  s.divisionSeasons=s.divisionSeasons||{1:0,2:0,3:0};
   s.posture=s.posture||"normal";
   s.aggression=s.aggression||"normal";
   s.fiveVFour=!!s.fiveVFour;
@@ -2052,8 +2112,10 @@ function normalizeState(s){
   s.nextId=Math.max(s.nextId||1,...s.players.map(p=>p.id+1));
   s.startingLineup=Array.isArray(s.startingLineup)?s.startingLineup:[];
   const leagueFormatChanged=!(Array.isArray(s.teams)&&s.teams.length===11&&Array.isArray(s.fixtures)&&s.fixtures.length===TOTAL_LEAGUE_ROUNDS);
-  s.teams=(s.teams&&s.teams.length>=11)?s.teams.slice(0,11):newTeams();
-  s.teams=s.teams.map((t,i)=>({...t,id:t.id||"r"+i,rating:clamp(Number(t.rating)||58,52,78),j:t.j||0,v:t.v||0,e:t.e||0,d:t.d||0,gm:t.gm||0,gs:t.gs||0,pts:t.pts||0}));
+  s.teams=(s.teams&&s.teams.length>=11)?s.teams.slice(0,11):newTeams(s);
+  s.teams=s.teams.map((t,i)=>({...t,id:t.id||"r"+i,rating:clamp(Number(t.rating)||58,45,90),j:t.j||0,v:t.v||0,e:t.e||0,d:t.d||0,gm:t.gm||0,gs:t.gs||0,pts:t.pts||0}));
+  // Sincronizar a divisão ativa com o mundo persistente sem apagar carreiras anteriores.
+  s.leagueWorld[s.division]=s.teams.map(t=>({...t,division:s.division}));
   s.results=s.results||[];
   s.playedRounds=s.playedRounds||[];
   if(leagueFormatChanged){
@@ -2233,6 +2295,10 @@ function drawAvatar(canvas,p){
   let jersey=p.pos==="GR"?"#27ae60":state.color1,stripe=p.pos==="GR"?"#145a32":state.color2;
   c.fillStyle=p.feature==="cap"?state.color1:(p.hair||"#1c1c1c");
   if(p.feature==="cap"){c.fillRect(4,2,8,3);c.fillRect(3,4,1,1)}
+  else if(p.feature==="longhair"){c.fillRect(4,2,8,3);c.fillRect(4,4,2,7);c.fillRect(10,4,2,7)}
+  else if(p.feature==="ponytail"){c.fillRect(5,2,6,3);c.fillRect(4,4,2,4);c.fillRect(10,4,2,4);c.fillRect(11,3,3,2);c.fillRect(13,4,1,4)}
+  else if(p.feature==="curly"){c.fillRect(4,2,2,2);c.fillRect(6,1,2,2);c.fillRect(8,2,2,2);c.fillRect(10,1,2,3);c.fillRect(4,4,2,2);c.fillRect(10,4,2,2)}
+  else if(p.feature==="bun"){c.fillRect(5,2,6,3);c.fillRect(4,4,2,3);c.fillRect(10,4,2,3);c.fillRect(7,0,3,2)}
   else{c.fillRect(5,2,6,p.feature==="fade"?2:3);if(p.feature!=="fade"){c.fillRect(4,3,1,2);c.fillRect(11,3,1,2)}}
   c.fillStyle=p.skin||"#f5cba7";
   c.fillRect(5,4,6,5);
@@ -2256,6 +2322,13 @@ function positionAptitude(p,pos){
   const w=weights[pos]||weights.ALA;let total=0,sum=0;Object.entries(w).forEach(([k,v])=>{let n=k==="ref"?(p.ref||p.def||50):(Number(p[k])||50);sum+=n*v;total+=v;});return Math.round(sum/total);
 }
 function bestPositionFor(p){return ["GR","FIX","ALA","PIV"].map(pos=>({pos,score:positionAptitude(p,pos)})).sort((a,b)=>b.score-a.score)[0];}
+function playerPositionLabel(p){
+  const positions=["GR","FIX","ALA","PIV"].map(pos=>({pos,score:positionAptitude(p,pos)}));
+  if(positions.every(x=>x.score>=70))return "Universal";
+  const primary=positions.find(x=>x.pos===p.pos)||positions.find(x=>x.pos==="ALA");
+  const secondary=positions.filter(x=>x.pos!==primary.pos).sort((a,b)=>b.score-a.score)[0];
+  return secondary.score>=70&&primary.score-secondary.score<=6?`${primary.pos}/${secondary.pos}`:p.pos;
+}
 function tacticalSlotPosition(slot,index){let role=typeof slot==="object"&&slot?slot.role:null;let label=String(role||slot||"").toUpperCase();if(label.includes("GR")||label.includes("GUARDA"))return "GR";if(label.includes("FIX"))return "FIX";if(label.includes("PIV"))return "PIV";if(label.includes("ALA"))return "ALA";return index===0?"GR":"ALA";}
 
 function renderDashboard(){
@@ -2289,7 +2362,7 @@ function renderDashboard(){
   renderInbox();
   renderCoachPanel();
   let objectiveBox=$("club-objective-box");
-  if(objectiveBox){let ob=state.directionObjective||{title:"Manter o clube competitivo",detail:"Cumprir as expectativas da direção."};objectiveBox.innerHTML=`<div class="club-objective"><strong>🎯 Objetivo da direção — Época ${state.season}</strong><div style="font-size:15px;color:var(--gold);font-weight:bold;margin-top:4px">${esc(ob.title)}</div><div class="muted" style="font-size:12px">${esc(ob.detail)}</div></div>`;}
+  if(objectiveBox){let ob=state.directionObjective||{title:"Manter o clube competitivo",detail:"Cumprir as expectativas da direção."};let hist=(state.seasonHistory||[]).slice(0,4);objectiveBox.innerHTML=`<div class="club-objective"><strong>🎯 Objetivo da direção — Época ${state.season}</strong><div style="font-size:15px;color:var(--gold);font-weight:bold;margin-top:4px">${esc(ob.title)}</div><div class="muted" style="font-size:12px">${esc(ob.detail)}</div><div class="muted" style="font-size:12px;margin-top:8px">⭐ Reputação do treinador: ${state.managerReputation||state.reputation||1}/100</div>${hist.length?`<div style="font-size:12px;margin-top:8px"><strong>Histórico de carreira</strong>${hist.map(h=>`<div class="muted">Época ${h.season} · ${h.division}.ª Div. · ${h.rank}.º lugar ${h.promoted?"· Subida":h.relegated?"· Descida":""}</div>`).join("")}</div>`:""}</div>`;}
   const bindTool=(id,tab)=>{let b=$(id);if(b)b.onclick=()=>{let nav=document.querySelector(`nav .nav-btn[onclick*="'${tab}'"]`);showTab(tab,nav);};};
   bindTool("club-tool-market","market");bindTool("club-tool-scouts","scouts");bindTool("club-tool-league","league");
 }
@@ -2313,7 +2386,7 @@ function renderSquad(){
     let pot=potentialFor(p);
     let avg=getAverageRating(p);
     let listedBadge=p.transferListed?`<span class="transfer-tag" style="margin-top:4px;display:inline-block">🏷️ Transferível</span>`:"";
-    card.innerHTML=`<div class="card-top"><div><span class="card-ovr">${o}</span><span class="card-pos">${esc(p.pos)}</span>${listedBadge}</div><div class="avatar-frame"><canvas width="16" height="16"></canvas>${p.injury>0?`<span class="injury-badge">${p.injury}j</span>`:""}</div></div><div class="card-name-bar"><span>${esc(p.name)}</span><span>${p.morale>=80?"🔥":p.morale<50?"❄️":"😐"}</span><button type="button" class="edit-btn" ${locked?"disabled":""} title="${locked?"Edição bloqueada após a 1.ª jornada da 1.ª época":"Editar jogador"}">✏️</button></div><div class="card-sub" style="display:flex;justify-content:space-between;align-items:center;gap:4px"><span>Idade ${p.age} · <span class="potential-tag">${pot.label}</span></span>${averageRatingBadgeHtml(avg)}</div><div class="card-sub">Valor ${money(p.value)} · Fís ${Math.round(p.stamina)}%</div><div class="card-sub">⚽ ${p.goals||0}G · 🎯 ${p.assists||0}A · 👕 ${p.matches||0}J</div><div class="card-stats">${[["VEL",p.vel],["DRI",p.dri],["REM",p.rem],["DEF",p.def],["PAS",p.pas],["FIS",p.fis]].map(([k,v])=>`<div class="stat-row"><span>${k}</span><span>${v}</span></div>`).join("")}</div>`;
+    card.innerHTML=`<div class="card-top"><div><span class="card-ovr">${o}</span><span class="card-pos">${esc(playerPositionLabel(p))}</span>${listedBadge}</div><div class="avatar-frame"><canvas width="16" height="16"></canvas>${p.injury>0?`<span class="injury-badge">${p.injury}j</span>`:""}</div></div><div class="card-name-bar"><span>${esc(p.name)}</span><span>${p.morale>=80?"🔥":p.morale<50?"❄️":"😐"}</span><button type="button" class="edit-btn" ${locked?"disabled":""} title="${locked?"Edição bloqueada após a 1.ª jornada da 1.ª época":"Editar jogador"}">✏️</button></div><div class="card-sub" style="display:flex;justify-content:space-between;align-items:center;gap:4px"><span>Idade ${p.age} · <span class="potential-tag">${pot.label}</span></span>${averageRatingBadgeHtml(avg)}</div><div class="card-sub">Valor ${money(p.value)} · Fís ${Math.round(p.stamina)}%</div><div class="card-sub">⚽ ${p.goals||0}G · 🎯 ${p.assists||0}A · 👕 ${p.matches||0}J</div><div class="card-stats">${[["VEL",p.vel],["DRI",p.dri],["REM",p.rem],["DEF",p.def],["PAS",p.pas],["FIS",p.fis]].map(([k,v])=>`<div class="stat-row"><span>${k}</span><span>${v}</span></div>`).join("")}</div>`;
     let editBtn=card.querySelector(".edit-btn");
     if(!locked)editBtn.onclick=(ev)=>{ev.stopPropagation();openPlayerModal(p.id)};
     card.addEventListener("click",()=>openPlayerDetails(p.id));
@@ -2329,7 +2402,7 @@ function renderSquad(){
 
 function openPlayerDetails(id){
   let p=state.players.find(x=>x.id===id);if(!p)return;
-  let pot=potentialFor(p),html=`<div class="panel-title">${esc(p.name)} <span class="pill">${esc(p.pos)} · OVR ${calcOverall(p)}</span></div><div class="player-detail-grid"><div class="stat-box">Idade<strong>${p.age}</strong></div><div class="stat-box">Potencial máximo<strong>${esc(pot.label)} · ${pot.cap}</strong></div><div class="stat-box">Moral<strong>${p.morale}%</strong></div><div class="stat-box">Condição<strong>${Math.round(p.stamina)}%</strong></div><div class="stat-box">Valor<strong>${money(p.value)}</strong></div><div class="stat-box">Jogos / Golos<strong>${p.matches||0} / ${p.goals||0}</strong></div></div><h3 style="color:var(--gold);margin:14px 0 8px">Atributos</h3><div class="player-detail-grid">${[["Velocidade",p.vel],["Drible",p.dri],["Remate",p.rem],["Defesa",p.def],["Passe",p.pas],["Físico",p.fis]].map(([k,v])=>`<div class="stat-box">${k}<strong>${v}</strong></div>`).join("")}</div><h3 style="color:var(--gold);margin:14px 0 8px">Aptidão por posição (calculada pelos atributos)</h3><div class="player-detail-grid">${["GR","FIX","ALA","PIV"].map(pos=>`<div class="stat-box">${pos}<strong>${positionAptitude(p,pos)}/100</strong></div>`).join("")}</div><div class="flex" style="margin-top:14px"><button type="button" class="secondary-btn" onclick="closePlayerDetails()">Fechar</button>${!isSquadEditingLocked()?`<button type="button" class="primary-btn" onclick="closePlayerDetails();openPlayerModal(${p.id})">Editar atleta</button>`:""}<button type="button" class="warning-btn" onclick="closePlayerDetails();toggleTransferListing(${p.id});renderAll()">${p.transferListed?"Retirar do mercado":"Colocar no mercado"}</button></div>`;
+  let pot=potentialFor(p),html=`<div class="panel-title">${esc(p.name)} <span class="pill">${esc(playerPositionLabel(p))} · OVR ${calcOverall(p)}</span></div><div class="player-detail-grid"><div class="stat-box">Idade<strong>${p.age}</strong></div><div class="stat-box">Potencial máximo<strong>${esc(pot.label)} · ${pot.cap}</strong></div><div class="stat-box">Moral<strong>${p.morale}%</strong></div><div class="stat-box">Condição<strong>${Math.round(p.stamina)}%</strong></div><div class="stat-box">Valor<strong>${money(p.value)}</strong></div><div class="stat-box">Jogos / Golos<strong>${p.matches||0} / ${p.goals||0}</strong></div></div><h3 style="color:var(--gold);margin:14px 0 8px">Atributos</h3><div class="player-detail-grid">${[["Velocidade",p.vel],["Drible",p.dri],["Remate",p.rem],["Defesa",p.def],["Passe",p.pas],["Físico",p.fis]].map(([k,v])=>`<div class="stat-box">${k}<strong>${v}</strong></div>`).join("")}</div><h3 style="color:var(--gold);margin:14px 0 8px">Aptidão por posição (calculada pelos atributos)</h3><div class="player-detail-grid">${["GR","FIX","ALA","PIV"].map(pos=>`<div class="stat-box">${pos}<strong>${positionAptitude(p,pos)}/100</strong></div>`).join("")}</div><div class="flex" style="margin-top:14px"><button type="button" class="secondary-btn" onclick="closePlayerDetails()">Fechar</button>${!isSquadEditingLocked()?`<button type="button" class="primary-btn" onclick="closePlayerDetails();openPlayerModal(${p.id})">Editar atleta</button>`:""}<button type="button" class="warning-btn" onclick="closePlayerDetails();toggleTransferListing(${p.id});renderAll()">${p.transferListed?"Retirar do mercado":"Colocar no mercado"}</button></div>`;
   let modal=document.getElementById("player-detail-modal");if(!modal){modal=document.createElement("div");modal.id="player-detail-modal";modal.className="modal-backdrop";modal.innerHTML='<div class="modal-box" id="player-detail-content"></div>';document.body.appendChild(modal)}
   document.getElementById("player-detail-content").innerHTML=html;modal.classList.remove("hidden");
 }
@@ -2455,18 +2528,23 @@ function renderTrainingStatus(){
   let sel=$("training-player");if(sel){let old=sel.value;sel.innerHTML='<option value="">Sem foco individual</option>'+state.players.map(p=>`<option value="${p.id}">${esc(p.name)} · ${p.pos}</option>`).join("");if(old)sel.value=old;}
 }
 
-function createScoutCandidate(i=0){
+function createScoutCandidate(i=0,competition=null){
+  const comp=competition||pick(["Campeonato Distrital","Campeonato Nacional","Liga de Elite"]);
+  const ranges={"Campeonato Distrital":[48,60],"Campeonato Nacional":[62,74],"Liga de Elite":[76,88]};
+  const [lo,hi]=ranges[comp]||ranges["Campeonato Distrital"];
   let p=createPlayer(8000+i,["GR","FIX","ALA","ALA","PIV"][rand(0,4)]);
-  p.age=rand(17,25);
-  p.originCompetition=pick(["Campeonato Distrital","Campeonato Nacional","Liga de Elite"]);
+  p.age=comp==="Liga de Elite"?rand(19,31):rand(17,27);
+  ["vel","rem","pas","dri","def","fis"].forEach(k=>p[k]=rand(lo,hi));
+  let tierRoll=Math.random();
+  let tier=comp==="Liga de Elite"?(tierRoll<.08?4:tierRoll<.38?3:tierRoll<.78?2:1):comp==="Campeonato Nacional"?(tierRoll<.03?4:tierRoll<.18?3:tierRoll<.58?2:1):(tierRoll<.01?4:tierRoll<.06?3:tierRoll<.28?2:1);
+  p.potentialTier=POTENTIALS[tier].id;p.potentialCap=POTENTIALS[tier].cap;p.potential=p.potentialCap;
+  p.originCompetition=comp;p.originDivision=comp==="Liga de Elite"?1:comp==="Campeonato Nacional"?2:3;
   p.scouted=false;p.observedQueue=false;p.scoutEstimate=null;p.scoutReport=null;
-  p.value=valueOf(p);
-  return p;
+  p.value=valueOf(p);return p;
 }
 function ensureScoutCandidates(){
-  if(!state.scoutCandidates||!state.scoutCandidates.length){
-    state.scoutCandidates=Array.from({length:10},(_,i)=>createScoutCandidate(i));
-  }
+  if(!state.scoutCandidates||!state.scoutCandidates.length){state.scoutCandidates=Array.from({length:33},(_,i)=>createScoutCandidate(i,["Campeonato Distrital","Campeonato Nacional","Liga de Elite"][i%3]));}
+  else if(state.scoutCandidates.length<18){let start=state.scoutCandidates.reduce((m,p)=>Math.max(m,Number(p.id)||0),8000)-7999;let extra=Array.from({length:Math.max(0,33-state.scoutCandidates.length)},(_,i)=>createScoutCandidate(start+i,["Campeonato Distrital","Campeonato Nacional","Liga de Elite"][i%3]));state.scoutCandidates.push(...extra);}
 }
 function sendCandidateToObservation(i){
   let p=state.scoutCandidates[i];
@@ -2492,8 +2570,8 @@ function refreshScoutBatch(){
   if(!confirm(`Pedir nova fornada de jogadores por ${money(cost)}?`))return;
   state.budget-=cost;
   let keptObserved=(state.scoutCandidates||[]).filter(x=>x.observedQueue || x.scouted);
-  let freshBatch=Array.from({length:10},(_,i)=>createScoutCandidate(rand(10,999)+i));
-  state.scoutCandidates=[...keptObserved,...freshBatch].slice(0,14);
+  let freshBatch=Array.from({length:15},(_,i)=>createScoutCandidate(rand(10,999)+i,["Campeonato Distrital","Campeonato Nacional","Liga de Elite"][i%3]));
+  state.scoutCandidates=[...keptObserved,...freshBatch].slice(0,45);
   if($("scout-feedback")) $("scout-feedback").textContent=`Nova fornada recebida por ${money(cost)}.`;
   saveGame();
   renderScouts();
@@ -2530,7 +2608,7 @@ function renderScouts(){
         <div class="scout-header">
           <div>
             <strong style="color:var(--gold)">${esc(p.name)}</strong>
-            <div class="scout-meta">${esc(p.pos)} · ${p.age} anos · ${esc(p.originCompetition||"Mercado")} · OVR ${calcOverall(p)}</div>
+            <div class="scout-meta">${esc(playerPositionLabel(p))} · ${p.age} anos · ${esc(p.originCompetition||"Mercado")} · OVR ${calcOverall(p)}</div>
           </div>
           <div class="avatar-frame" style="width:52px;height:52px"><canvas width="16" height="16" style="width:46px;height:46px"></canvas></div>
         </div>
@@ -2680,7 +2758,7 @@ function renderMarket(){
           <div class="scout-header">
             <div>
               <strong style="color:var(--gold)">${esc(p.name)}</strong>
-              <div class="scout-meta">${esc(p.pos)} · ${p.age} anos · ${esc(p.originCompetition||"Mercado")} · OVR ${calcOverall(p)}</div>
+              <div class="scout-meta">${esc(playerPositionLabel(p))} · ${p.age} anos · ${esc(p.originCompetition||"Mercado")} · OVR ${calcOverall(p)}</div>
             </div>
             <div class="avatar-frame" style="width:50px;height:50px"><canvas width="16" height="16" style="width:44px;height:44px"></canvas></div>
           </div>
@@ -2889,6 +2967,7 @@ function changeTacticDescription(){
 
 function standings(){return [myTeam(),...state.teams].sort((a,b)=>b.pts-a.pts||(b.gm-b.gs)-(a.gm-a.gs)||b.gm-a.gm||a.name.localeCompare(b.name))}
 function renderLeague(){
+  let leagueTitle=$("league-division-heading");if(!leagueTitle){let table=$("leagueTable");if(table&&table.closest("table")){leagueTitle=document.createElement("div");leagueTitle.id="league-division-heading";leagueTitle.className="panel-title";table.closest("table").parentNode.insertBefore(leagueTitle,table.closest("table"));}}if(leagueTitle)leagueTitle.textContent=`${state.division}.ª DIVISÃO · ÉPOCA ${state.season}`;
   let body=$("leagueTable");body.innerHTML="";
   standings().forEach((t,i)=>{
     let tr=document.createElement("tr");
@@ -3617,29 +3696,24 @@ function endSeason(){
   stopMatchTimer();
   matchSpeed=0;
   let rank=standings().findIndex(t=>t.id==="user")+1;
+  let oldDivision=state.division;
   let message=`Terminaste as 22 jornadas em ${rank}.º lugar.`;
-  if(rank<=2&&state.division>1){
-    state.division--;
-    state.career.promotions++;
-    message+=" Parabéns! Subiste de divisão.";
-  }else if(rank>=11&&state.division<3){
-    state.division++;
-    message+=" Foste despromovido (11.º/12.º lugar).";
-  }else{
-    message+=" Manténs a divisão.";
-  }
+  if(rank<=2&&state.division>1){state.division--;state.career.promotions++;message+=" Parabéns! Subiste de divisão.";}
+  else if(rank>=11&&state.division<3){state.division++;message+=" Foste despromovido (11.º/12.º lugar).";}
+  else message+=" Manténs a divisão.";
   if(!confirm(message+" Iniciar a próxima época?"))return;
   processPendingTransfers();
+  state.seasonHistory=Array.isArray(state.seasonHistory)?state.seasonHistory:[];
+  const objective=state.directionObjective||{};
+  const objectiveMet=(objective.type==="promotion"?rank<=2:objective.type==="top6"?rank<=6:objective.type==="survival"?rank<=10:true);
+  state.seasonHistory.unshift({season:state.season,division:oldDivision,rank,objective:objective.title||"Objetivo",objectiveMet,promoted:state.division<oldDivision,relegated:state.division>oldDivision,played:state.userStats.j||0,wins:state.userStats.v||0,draws:state.userStats.e||0,losses:state.userStats.d||0,points:state.userStats.pts||0});
+  state.seasonHistory=state.seasonHistory.slice(0,20);
+  state.managerReputation=clamp((state.managerReputation||1)+(rank<=2?2:rank<=6?1:rank>=11?-1:0)+(objectiveMet?1:0),1,100);
+  state.reputation=state.managerReputation;
+  state.divisionSeasons[oldDivision]=(state.divisionSeasons[oldDivision]||0)+1;
+  updateWorldAfterSeason(oldDivision);
   state.season++;
-  state.directionObjective=pick(state.division===1?[
-    {title:"Lutar pelo título",detail:"Terminar a época nos dois primeiros lugares.",type:"promotion"},
-    {title:"Garantir presença europeia",detail:"Terminar entre os quatro primeiros classificados.",type:"top4"},
-    {title:"Desenvolver o plantel",detail:"Fazer evoluir pelo menos 5 jogadores durante a época.",type:"development"}
-  ]:[
-    {title:"Lutar pela subida",detail:"Terminar nos dois primeiros lugares.",type:"promotion"},
-    {title:"Ficar na primeira metade",detail:"Terminar entre os seis primeiros classificados.",type:"top6"},
-    {title:"Desenvolver o plantel",detail:"Fazer evoluir pelo menos 5 jogadores durante a época.",type:"development"}
-  ]);
+  state.directionObjective=boardObjective(state.division,state.season,state.divisionSeasons);
   state.round=1;
   state.pendingCupRound=null;
   state.awaitingWeekAdvance=false;
@@ -3649,7 +3723,7 @@ function endSeason(){
   state.lastTrainingType=null;
   state.lastTrainingGains=[];
   state.userStats={j:0,v:0,e:0,d:0,gm:0,gs:0,pts:0};
-  state.teams=newTeams().map(t=>({...t,rating:clamp(t.rating+(state.division===3?-1:state.division===1?3:1),52,82)}));
+  state.teams=newTeams(state).map(t=>({...t,rating:clamp(t.rating+(state.division===3?0:state.division===1?1:0),48,90)}));
   state.players.forEach(p=>{
     p.age++;p.stamina=100;p.injury=0;p.morale=clamp(p.morale+5,35,100);
     let cap=potentialFor(p).cap;
@@ -3664,7 +3738,7 @@ function endSeason(){
   state.trainingDone=false;
   state.playedRounds=[];
   state.liveMatch=null;
-  state.scoutCandidates=Array.from({length:10},(_,i)=>createScoutCandidate(i));
+  state.scoutCandidates=Array.from({length:33},(_,i)=>createScoutCandidate(i,["Campeonato Distrital","Campeonato Nacional","Liga de Elite"][i%3]));
   buildFixtures();
   buildCupFixtures();
   addInboxMessage({
