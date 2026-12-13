@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#10223d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Retro Futsal Manager">
 <link rel="manifest" href="retro-futsal-manifest.json"><link rel="apple-touch-icon" href="retro-futsal-icon-192.png">
-<title>Retro Futsal Manager · V1.35</title>
+<title>Retro Futsal Manager · V1.37</title>
 <style>
 :root{
   --bg:#07101c;
@@ -305,6 +305,61 @@ table{width:100%;border-collapse:collapse;min-width:640px}th{background:#071320;
 .brand-hero .family-logo{display:block;margin-left:auto!important;margin-right:auto!important;object-position:center center;transform:translateX(3px)}
 #season-end-action .panel{margin-top:8px}
 .auto-sub-setting{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* V1.37 — A+B: alma retro pixel, estrutura de manager moderno; C nas tabelas/histórico */
+:root{--club1:#1456a0;--club2:#ffffff;--accent:#ffd166;--surface:#0d1d33;--surface2:#081426}
+body{background:radial-gradient(circle at 50% -10%,color-mix(in srgb,var(--club1) 55%,transparent),transparent 42%),linear-gradient(180deg,#0a1830,#050d19 58%);font-family:Inter,system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+header{position:relative;overflow:hidden;background:linear-gradient(100deg,color-mix(in srgb,var(--club1) 82%,#020617),#102a4d 58%,#071426);border-bottom:0;padding:14px 16px}
+header:after{content:"";position:absolute;inset:auto 0 0;height:4px;background:linear-gradient(90deg,var(--club2),var(--accent),transparent)}
+h1{font-size:21px;letter-spacing:.2px;text-transform:uppercase}
+.container{max-width:1180px;padding:14px}
+nav{top:0;background:rgba(5,13,25,.92);border-bottom:1px solid #ffffff1f;padding:9px 12px;gap:7px}
+.nav-btn{border-radius:999px;padding:9px 13px;background:#ffffff10;border:1px solid #ffffff1c;color:#e8f1fb}
+.nav-btn.active{background:linear-gradient(180deg,#fff3c4,var(--accent));color:#231600;border-color:#fff8;box-shadow:0 6px 18px #ffd16633}
+.panel{border-radius:18px;border:1px solid #ffffff1f;background:linear-gradient(180deg,rgba(19,42,72,.96),rgba(8,20,38,.98));box-shadow:0 18px 42px #0007;padding:16px}
+.panel .panel{background:linear-gradient(180deg,#0c1d34,#071426);border-radius:16px}
+.panel-title{font-size:16px;letter-spacing:.15px}
+.primary-btn,.secondary-btn,.warning-btn,.danger-btn{border-radius:12px;min-height:44px;padding:10px 15px;box-shadow:0 8px 20px #0005}
+.primary-btn{background:linear-gradient(180deg,#ffe49a,var(--accent));color:#241600}
+.secondary-btn{background:#ffffff12;border:1px solid #ffffff24}
+.pill{border-radius:999px;background:#ffffff12;border:1px solid #ffffff22;color:#eaf3ff}
+.stats-grid{gap:10px}
+.stat-box{border-radius:14px;border:1px solid #ffffff1c;background:linear-gradient(180deg,#ffffff0d,#ffffff05);padding:12px}
+.stat-box strong{font-size:22px;color:#fff}
+#dashboard .stats-grid .stat-box:first-child{background:linear-gradient(135deg,color-mix(in srgb,var(--club1) 78%,#000),#0a1a30);border-color:#ffffff33}
+#next-match{font-size:16px;line-height:1.55}
+#club-objective-box .club-objective{border-radius:16px!important;border:1px solid #ffd16655!important;background:linear-gradient(135deg,#ffd1661f,#ffffff08)!important;padding:14px!important}
+.notice,.alert-warn,.alert-red{border-radius:14px;padding:12px 14px}
+#opponent-report{background:linear-gradient(135deg,#7c3aed22,#0ea5e91c);border-color:#a78bfa66;color:#eef2ff}
+.cards-grid{grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:16px}
+.fut-card{position:relative;overflow:hidden;border:1px solid #ffffff55;border-radius:20px;padding:14px;background:linear-gradient(150deg,#f6c453,#b7791f 48%,#6b3f08);box-shadow:0 18px 34px #0008,inset 0 1px #fff8;font-family:inherit}
+.fut-card:before{content:"";position:absolute;inset:-40% -20% auto;height:70%;background:radial-gradient(circle at 70% 20%,#ffffff55,transparent 55%);pointer-events:none}
+.fut-card.tier-silver{background:linear-gradient(150deg,#e5edf5,#93a7ba 50%,#526a80)}
+.fut-card.tier-gold{background:linear-gradient(150deg,#ffe89a,#d99a25 48%,#7c4a03)}
+.fut-card.injured{background:linear-gradient(150deg,#7f1d1d,#450a0a)}
+.avatar-frame{border-radius:14px!important;background:#071426!important;border:2px solid #ffffff66!important;box-shadow:inset 0 0 0 3px #0005}
+.avatar-frame canvas{image-rendering:pixelated}
+.scout-card,.inbox-msg,.live-group-box{border-radius:16px;border-color:#ffffff1f;background:linear-gradient(180deg,#ffffff0b,#ffffff04)}
+.inbox-msg.unread{border-left-color:var(--accent);background:linear-gradient(90deg,#ffd16618,#ffffff06)}
+#live-score{gap:10px;margin:10px 0}
+#live-score .stat-box{text-align:center;padding:16px 10px;background:linear-gradient(180deg,#122a4a,#060f1e)}
+#live-score .stat-box strong{font-size:42px;line-height:1;color:#fff;text-shadow:0 4px 18px #ffd16655}
+.cm-ticker{border-radius:14px;padding:12px 14px;font-size:14px;background:#030a14;border-left-color:var(--accent)}
+.log{border-radius:16px;background:#030a14;border-color:#ffffff24;font-size:13.5px}
+.futsal-court-vertical{border-radius:22px!important;box-shadow:0 22px 44px #0009,inset 0 0 0 3px #ffffff22!important}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
+@media(max-width:700px){.container{padding:10px}.panel{border-radius:16px;padding:13px}.cards-grid{grid-template-columns:1fr 1fr;gap:10px}.fut-card{padding:11px;border-radius:16px}#live-score .stat-box strong{font-size:34px}h1{font-size:18px}}
+@media(max-width:430px){.cards-grid{grid-template-columns:1fr}.stats-grid{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* C — clássico denso para liga, calendário, estatísticas e histórico */
+#league table,#stats table,#calendar table{min-width:620px;font-size:12.5px}
+#league th,#stats th,#calendar th{background:linear-gradient(180deg,#1e3a5f,#0b1d33);color:#fff;text-transform:uppercase;letter-spacing:.4px;font-size:11px}
+#league td,#stats td,#calendar td{padding:7px 8px;border-bottom:1px solid #ffffff14}
+#league tbody tr:nth-child(even),#stats tbody tr:nth-child(even),#calendar tbody tr:nth-child(even){background:#ffffff06}
+#league tr.highlight{background:linear-gradient(90deg,#ffd16638,#ffd16612);box-shadow:inset 4px 0 var(--accent)}
+#stats .stat-box{border-radius:8px;padding:9px 10px}
+#stats .stat-box strong{font-size:18px}
+#calendar .calendar-grid-cards{gap:8px}
 </style>
 </head>
 <body>
@@ -313,6 +368,8 @@ table{width:100%;border-collapse:collapse;min-width:640px}th{background:#071320;
  <p class="muted" style="text-align:center;margin-bottom:18px">Escolhe uma carreira guardada ou começa uma nova aventura.</p>
  <div id="profile-list"></div>
  <button type="button" class="primary-btn" id="btn-show-new-career" style="width:100%;margin-top:12px">＋ Criar nova carreira</button>
+  <button type="button" class="secondary-btn" style="width:100%;margin-top:8px" onclick="document.getElementById('import-career-file').click()">⬆️ Importar carreira (backup JSON)</button>
+  <input id="import-career-file" type="file" accept="application/json,.json" class="hidden" onchange="importCareerFile(this)">
 </div>
 <div id="setup-screen" class="menu-card-screen hidden">
  <div class="panel-title">⚙️ NOVA CARREIRA</div>
@@ -341,7 +398,7 @@ table{width:100%;border-collapse:collapse;min-width:640px}th{background:#071320;
  </nav>
  <main class="container">
   <section id="dashboard" class="panel">
-   <div class="panel-title">Base de Gestão do Clube <span class="pill" id="division-label">3.ª Divisão</span><span class="pill">V1.34 · Edição de teste</span></div>
+   <div class="panel-title">Base de Gestão do Clube <span class="pill" id="division-label">3.ª Divisão</span><span class="pill">V1.37 · Visual A+B · Retro moderno</span></div>
    <div class="stats-grid">
     <div class="stat-box">Clube<strong id="dash-club">—</strong></div>
     <div class="stat-box">Treinador<strong id="dash-coach">—</strong></div>
@@ -350,6 +407,7 @@ table{width:100%;border-collapse:collapse;min-width:640px}th{background:#071320;
     <div class="stat-box">Classificação<strong id="dash-position">—</strong></div>
     <div class="stat-box">Força do plantel<strong id="dash-strength">—</strong></div>
    </div>
+   <div id="club-objective-box" style="margin-top:14px"></div>
    <div class="panel" style="margin-top:14px;background:#0b182c">
     <div class="panel-title">Próximo compromisso <span class="pill" id="dash-cup-pill">Taça: em prova</span></div>
     <div id="next-match"></div>
@@ -372,7 +430,7 @@ table{width:100%;border-collapse:collapse;min-width:640px}th{background:#071320;
 
    <div class="panel" style="margin-top:14px;background:#0b182c"><div class="panel-title">Ferramentas do clube</div><div class="flex"><button type="button" class="secondary-btn" onclick="showTab('market',document.querySelector('[onclick*=\"market\"]'))">💰 Mercado</button><button type="button" class="secondary-btn" onclick="showTab('scouts',document.querySelector('[onclick*=\"scouts\"]'))">🔎 Olheiros</button><button type="button" class="secondary-btn" onclick="showTab('league',document.querySelector('[onclick*=\"league\"]'))">🏆 Liga</button></div></div>
    <div id="club-coach-host"></div>
-   <div class="flex"><button type="button" class="secondary-btn" onclick="saveGame(true)">💾 Guardar carreira</button><button type="button" class="secondary-btn" onclick="initGameFlow()">📂 Trocar de carreira</button></div>
+   <div class="flex"><button type="button" class="secondary-btn" onclick="saveGame(true)">💾 Guardar carreira</button><button type="button" class="secondary-btn" onclick="exportCareer()">⬇️ Exportar carreira</button><button type="button" class="secondary-btn" onclick="initGameFlow()">📂 Trocar de carreira</button></div>
   </section>
 
   <section id="squad" class="panel hidden">
@@ -417,6 +475,7 @@ table{width:100%;border-collapse:collapse;min-width:640px}th{background:#071320;
     <div class="panel-title">📋 Preparação do Jogo <span class="pill" id="prematch-round-pill">Jornada 1/22</span></div>
     <div id="prematch-summary" class="stats-grid" style="margin-bottom:12px"></div>
     <div id="prematch-scout-tip" class="notice"></div>
+    <div id="opponent-report" class="notice" style="margin-top:10px"></div>
 
     <div class="notice" style="margin-bottom:10px">
      <strong>🔄 Substituições automáticas</strong>
@@ -434,6 +493,7 @@ table{width:100%;border-collapse:collapse;min-width:640px}th{background:#071320;
       <div class="form-group"><label>Esquema</label><select id="pre-tactic" onchange="changeTactic(this.value)"><option value="3-1">3-1 — Clássico com pivô</option><option value="2-2">2-2 — Equilíbrio</option><option value="4-0">4-0 — Mobilidade total</option><option value="1-3">1-3 — Pressão kamikaze</option></select></div>
       <div class="form-group"><label>Postura</label><select id="pre-posture" onchange="changePosture(this.value)"><option value="normal">Aguardar / Bloco Médio</option><option value="high_press">Atacar / Pressão Alta</option><option value="defensive">Defender Atrás / Bloco Baixo</option></select></div>
       <div class="form-group"><label>Agressividade da equipa</label><select id="pre-aggression" onchange="state.aggression=this.value;saveGame()"><option value="low">Baixa — controlar os duelos</option><option value="normal">Normal — equilibrada</option><option value="high">Alta — duelos intensos, mais risco de faltas</option></select></div>
+      <div id="tacticDescription" class="notice" style="margin-top:8px"></div>
       <div id="referee-preview" class="notice" style="margin-top:8px">Árbitro a designar para a partida.</div>
       <div class="panel-title" style="font-size:14px;margin:14px 0 8px">
        <span>2. 5 Inicial</span>
@@ -619,7 +679,7 @@ let matchTimer=null,matchSpeed=1;
 const clone=o=>JSON.parse(JSON.stringify(o));
 const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const pick=arr=>arr[rand(0,arr.length-1)];
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&","<":"<",">":">",'"':"","'":"'"}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>{try{return new Intl.NumberFormat("pt-PT",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n||0)}catch{return (n||0)+" €"}};
 function safeParse(s,fallback){try{return s?JSON.parse(s):fallback}catch{return fallback}}
 function getProfiles(){try{return safeParse(localStorage.getItem(PROFILE_KEY),[])}catch{return []}}
@@ -636,8 +696,8 @@ function valueOf(p){
   const potential=Number(p.potential||60);
   const age=Number(p.age||22);
   const ageFactor=age<=20?1.06:age<=25?1:age<=29?.92:.82;
-  const base=95000+Math.max(0,overall-50)*3500+Math.max(0,potential-57)*1000;
-  return Math.max(95000,Math.round((base*ageFactor)/5000)*5000);
+  const base=22000+Math.max(0,overall-50)*2600+Math.max(0,potential-57)*750;
+  return Math.max(15000,Math.round((base*ageFactor)/1000)*1000);
 }
 function potentialFor(p){if(p.potentialTier)return POTENTIALS.find(x=>x.id===p.potentialTier)||POTENTIALS[1];let n=Number(p.potential||65);return POTENTIALS[n>=91?4:n>=81?3:n>=70?2:n>=58?1:0]}
 function getStrengthWeakness(p){
@@ -665,7 +725,7 @@ function averageRatingBadgeHtml(avg){
 }
 function rollPotentialTier(){
   const r=Math.random();
-  return r<0.05?4:r<0.20?3:r<0.50?2:r<0.85?1:0;
+  return r<0.02?4:r<0.12?3:r<0.42?2:r<0.82?1:0;
 }
 function createPlayer(id,pos){
   let p={id,name:randomName(),pos,age:rand(17,18),potential:rand(62,88),morale:75,injury:0,stamina:100,xp:0,goals:0,assists:0,matches:0,avgRating:null,value:15000,form:50,hair:HAIRS[rand(0,HAIRS.length-1)],skin:SKINS[rand(0,SKINS.length-1)],feature:FEATURES[rand(0,FEATURES.length-1)],vel:rand(50,69),rem:rand(50,69),pas:rand(50,69),dri:rand(50,69),def:rand(50,69),fis:rand(50,69),transferListed:false,askingPrice:null};
@@ -678,8 +738,8 @@ function createPlayer(id,pos){
 }
 function freshState(club,coach,c1,c2){
   return{
-    version:7.5,isConfigured:true,clubName:club,coachName:coach,color1:c1,color2:c2,
-    budget:300000,season:1,division:3,round:1,coachLevel:1,coachXP:0,coachNextXP:100,coachPoints:0,
+    version:7.6,isConfigured:true,clubName:club,coachName:coach,color1:c1,color2:c2,
+    budget:180000,season:1,division:3,round:1,coachLevel:1,coachXP:0,coachNextXP:100,coachPoints:0,
     coachPerks:{
       fitness:0,
       motivator:0,
@@ -1682,6 +1742,50 @@ function openPreMatch(){
   renderMatchTab();
 }
 
+function opponentReportHtml(opp,isCup=false){
+  if(!opp)return "";
+  const seed=[...String(opp.name||"")].reduce((a,c)=>a+c.charCodeAt(0),0);
+  const styles=[
+    {name:"Pressão alta e transições rápidas",strength:"Recupera alto e acelera pelas alas",weakness:"Deixa espaço nas costas do fixo",advice:"3-1 com saída calma e pivot a segurar; evita passes horizontais sob pressão."},
+    {name:"Bloco baixo e contra-ataque",strength:"Defende compacto e sai em velocidade",weakness:"Sofre quando é obrigado a sair a jogar",advice:"4-0 com mobilidade ou pressão alta controlada; paciência na circulação."},
+    {name:"Posse paciente em 4-0",strength:"Circula bem e procura o segundo poste",weakness:"Pode ficar previsível sem profundidade",advice:"2-2 compacto, fechar linhas interiores e atacar a perda de bola."},
+    {name:"Jogo direto para o pivot",strength:"Pivot forte de costas e boas tabelas",weakness:"Depende demasiado de um jogador",advice:"Fixar marcação ao pivot, ala do lado contrário a fechar e agressividade controlada."}
+  ];
+  const st=styles[seed%styles.length];
+  const played=Number(opp.j||0),ppg=played?(Number(opp.pts||0)/played):0;
+  const form=isCup?"Jogo a eliminar: gestão emocional e faltas são decisivas.":played?`${ppg.toFixed(2)} pontos/jogo · ${(Number(opp.gm||0)/played).toFixed(1)} golos marcados/jogo · ${(Number(opp.gs||0)/played).toFixed(1)} sofridos/jogo.`:"Ainda sem jogos registados nesta época.";
+  const threat=opp.rating>=76?"Ameaça alta":opp.rating>=66?"Ameaça média-alta":opp.rating>=58?"Ameaça média":"Ameaça controlada";
+  return `<strong>🔎 Relatório do adversário — ${esc(opp.name)}</strong><div style="margin-top:6px"><span class="pill">${threat} · Força ${opp.rating}</span></div><div style="margin-top:8px"><strong>Estilo:</strong> ${st.name}<br><strong>Ponto forte:</strong> ${st.strength}<br><strong>Ponto fraco:</strong> ${st.weakness}<br><strong>Forma:</strong> ${form}<br><strong>Plano sugerido:</strong> ${st.advice}</div>`;
+}
+function exportCareer(){
+  if(!state||!currentProfile){alert("Abre uma carreira antes de exportar.");return;}
+  saveGame();
+  const payload={app:"Retro Futsal Manager",version:"1.36",exportedAt:new Date().toISOString(),profile:currentProfile,state};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=`retro-futsal-${String(currentProfile).replace(/[^a-z0-9]+/gi,"-")}-epoca${state.season}-j${state.round}.json`;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function importCareerFile(input){
+  const file=input.files&&input.files[0];input.value="";if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const payload=JSON.parse(String(reader.result||"{}"));
+      const imported=payload.state||payload;
+      if(!imported||!imported.clubName||!Array.isArray(imported.players))throw new Error("ficheiro inválido");
+      let name=String(payload.profile||imported.clubName).trim()||"Carreira importada";
+      const profiles=getProfiles();
+      if(profiles.includes(name)&&!confirm(`Já existe uma carreira chamada "${name}". Substituir pelo backup importado?`))return;
+      localStorage.setItem(key(name),JSON.stringify(imported));
+      if(!profiles.includes(name)){profiles.push(name);localStorage.setItem(PROFILE_KEY,JSON.stringify(profiles));}
+      renderProfiles();alert(`Carreira "${name}" importada com sucesso.`);
+    }catch(e){alert("Não foi possível importar: o ficheiro não parece ser um backup válido do Retro Futsal Manager.");}
+  };
+  reader.readAsText(file);
+}
 function renderPreMatch(){
   if(!state)return;
   ensureStartingLineup();
@@ -1715,7 +1819,7 @@ function renderPreMatch(){
 
   if((state.round>TOTAL_LEAGUE_ROUNDS&&!isCup) || !opp){
     $("prematch-summary").innerHTML=`<div class="stat-box">Estado<strong>Época concluída</strong></div><div class="stat-box">Posição final<strong>${myRank}.º lugar</strong></div>`;
-    $("prematch-scout-tip").textContent="As 22 jornadas terminaram. Vai à Liga ou fecha a época para avançar.";
+    $("prematch-scout-tip").textContent="As 22 jornadas terminaram. Vai à Liga ou fecha a época para avançar.";if($("opponent-report"))$("opponent-report").innerHTML="";
     $("prematch-lineup-list").innerHTML="";
     $("btn-start-from-prematch").disabled=true;
     renderVerticalCourtInto($("prematchCourtView"),{interactive:false});
@@ -1744,6 +1848,8 @@ function renderPreMatch(){
     <div class="stat-box">Registo Adversário<strong>${opp.v}V-${opp.e}E-${opp.d}D (${opp.gm}:${opp.gs})</strong></div>
   `;
   $("prematch-scout-tip").textContent=tip;
+  if($("opponent-report"))$("opponent-report").innerHTML=opponentReportHtml(opp,isCup);
+  changeTacticDescription();
 
   let slots=getVerticalPositions(state.tactic,state.posture,false);
   let listEl=$("prematch-lineup-list");
@@ -2071,7 +2177,7 @@ function createCareer(){
 }
 
 function normalizeState(s){
-  s.version=7.5;
+  s.version=7.6;
   s.awaitingWeekAdvance=!!s.awaitingWeekAdvance;
   s.directionObjective=s.directionObjective||{title:"Evitar a descida",detail:"Terminar a época fora dos dois últimos lugares.",type:"survival"};
   s.division=s.division||3;
@@ -2205,11 +2311,14 @@ function tacticMods(m=null){
   let p = state.posture||"normal";
   if(p==="high_press") { t.a += 0.08; t.d -= 0.05; }
   else if(p==="defensive") { t.a -= 0.08; t.d += 0.12; }
-  if(state.tactic==="1-3"){t.a+=0.19;t.d-=0.25;}
   if(state.fiveVFour) { t.a += 0.16; t.d -= 0.22; }
   if(m && m.homeRedUntilMinute && m.minute < m.homeRedUntilMinute){
     t.a -= 0.14;
     t.d -= 0.18;
+  }
+  if(m && m.awayRedUntilMinute && m.minute < m.awayRedUntilMinute){
+    t.a += 0.12;
+    t.d += 0.14;
   }
   return t;
 }
@@ -2334,7 +2443,7 @@ function tacticalSlotPosition(slot,index){let role=typeof slot==="object"&&slot?
 function renderDashboard(){
   let rank=standings().findIndex(t=>t.id==="user")+1;
   $("clubInfo").textContent=`${state.clubName} · Época ${state.season} · Treinador Nv.${state.coachLevel}`;
-  $("hdr-c1").style.background=state.color1;
+  document.documentElement.style.setProperty("--club1",state.color1||"#1456a0");document.documentElement.style.setProperty("--club2",state.color2||"#ffffff");$("hdr-c1").style.background=state.color1;
   $("hdr-c2").style.background=state.color2;
   $("dash-club").textContent=state.clubName;
   $("dash-coach").textContent = `${state.coachName} - ${getCoachTitle(state.coachLevel)} (Nv.${state.coachLevel})`;
@@ -2498,18 +2607,18 @@ function training(type,intensity="normal",individualId=""){
     if(p.injury>0)return;
     let potential=potentialFor(p);
     let cap=potential.cap;
-    let ageFactor=p.age<=18?1.05:p.age<=21?0.95:p.age<=25?.68:p.age<=29?.32:.10;
+    let ageFactor=p.age<=18?.72:p.age<=21?.62:p.age<=25?.42:p.age<=29?.20:.06;
     let tierFactor={"Amador":0.78,"Regional":0.90,"Nacional":1,"Continental":1.10,"Classe Mundial":1.18}[potential.id]||1;
     let perk=(state.coachPerks?.assistant||state.coachPerks?.attack||0)*0.05;
     let targeted=String(p.id)===String(individualId);
     let chance=(ageFactor+perk)*tierFactor*(p.coachBonus||1)*intensityFactor;
-    if(individualId) chance=targeted?Math.min(1.0,chance*1.9):0.002;
+    if(individualId) chance=targeted?Math.min(.92,chance*1.65):0.002;
     if(type!=="recovery"){
       let positionalFactor=1;
       if(type==="defense") positionalFactor=p.pos==="FIX"?1.65:p.pos==="ALA"?1.25:p.pos==="PIV"?.72:0.45;
       let chanceFinal=chance*positionalFactor;
       let increments=0;
-      if(individualId && targeted){increments=(Math.random()<Math.min(.98,chanceFinal*1.35)?(Math.random()<.28?3:2):1);}
+      if(individualId && targeted){increments=(Math.random()<Math.min(.92,chanceFinal*1.2)?(Math.random()<.16?2:1):0);}
       else if(Math.random()<chanceFinal)increments=1;
       if(increments>0 && p[focusStat]<cap){let oldVal=p[focusStat];p[focusStat]=Math.min(cap,p[focusStat]+increments);if(p[focusStat]>oldVal)gains.push({name:p.name,pos:p.pos,stat:statName,oldVal,newVal:p[focusStat]});}
     }
@@ -3183,8 +3292,11 @@ function startMatch(){
     lastPossession:"home",
     halfFouls:{home:0,away:0},
     yellowCards:[],
+    awayYellowCards:[],
     sentOffIds:[],
+    awaySentOffIds:[],
     homeRedUntilMinute:0,
+    awayRedUntilMinute:0,
     onCourtIds:[...initialFive],
     playerRatings:ratingsInit,
     stats:{homeShots:0,awayShots:0,homeOn:0,awayOn:0,homePoss:50,homeFouls:0,awayFouls:0},
@@ -3249,6 +3361,11 @@ function advanceMatch(){
   if(m.homeRedUntilMinute && m.minute >= m.homeRedUntilMinute){
     m.homeRedUntilMinute = 0;
     restorePlayerAfterExpulsion(m,`${String(m.minute).padStart(2,"0")}' Cumpridos os 2 minutos de inferioridade`);
+  }
+  if(m.awayRedUntilMinute && m.minute >= m.awayRedUntilMinute){
+    m.awayRedUntilMinute = 0;
+    const line=`<span class="cm-sys">${String(m.minute).padStart(2,"0")}' Inferioridade adversária terminada — ${esc(m.opponentName)} recompõe os 5 jogadores.</span>`;
+    m.log.push({html:line,cls:""});appendLogEntry(line);recalculateFutureEvents();
   }
 
   if(isFirstStep){
@@ -3354,6 +3471,52 @@ function advanceMatch(){
   if(isLastStep && ev.type==="foul" && ev.attack==="home"){
     m.stats.awayFouls++;
     m.halfFouls.away++;
+    let af=m.halfFouls.away;
+    let foulNote="";
+    if(af===5){
+      foulNote=` <span style="color:var(--gold);font-weight:bold">[5.ª FALTA ADVERSÁRIA — próxima é livre direto de 10m para nós!]</span>`;
+    }else if(af>=6){
+      m.stats.homeShots++;
+      let directGoal=Math.random()<0.24;
+      if(directGoal){
+        m.homeGoals++;m.stats.homeOn++;
+        if(m.awayRedUntilMinute && m.minute<m.awayRedUntilMinute)m.awayRedUntilMinute=0;
+        const scorer=getScorer(m);
+        if(scorer){scorer.goals=(scorer.goals||0)+1;adjustLivePlayerRating(m,scorer.id,1.1);}
+        const goalMsg=`⚽ LIVRE DIRETO (6.ª+ FALTA)! ${scorer?scorer.name:state.clubName} marca de 10 metros! [${m.homeGoals}-${m.awayGoals}]`;
+        const line=`${minPrefix}<span class="cm-goal-home">${esc(goalMsg)}</span>`;
+        m.log.push({html:line,cls:rowCls});appendLogEntry(line,true,rowCls);
+        updateCmTicker(`${String(ev.minute).padStart(2,"0")}' — ${goalMsg}`,"home");
+        ev.stepIndex++;if(ev.stepIndex>=ev.steps.length)m.index++;
+        renderLiveMatch();triggerGoalFlash("home");saveGame();return;
+      }else{
+        foulNote=` <span style="color:#ffd27d;font-weight:bold">[${af}.ª falta adversária! Livre direto de 10m falhado.]</span>`;
+      }
+    }
+    const line=`${minPrefix}${esc(stepObj.label)}${foulNote}`;
+    m.log.push({html:line,cls:rowCls});appendLogEntry(line,true,rowCls);
+    updateCmTicker(`${String(ev.minute).padStart(2,"0")}' — ${stepObj.label}`,"home");
+    let cardRoll=Math.random();
+    let oppCourt=(m.opponentRoster||[]).filter(x=>x.pos!=="GR"&&!(m.awaySentOffIds||[]).includes(x.id));
+    let booked=oppCourt.length?pick(oppCourt):null;
+    if(booked && cardRoll<0.045){
+      m.awaySentOffIds=m.awaySentOffIds||[];m.awaySentOffIds.push(booked.id);m.awayRedUntilMinute=m.minute+2;
+      const rLine=`<span class="cm-step-tag">↳</span><span class="badge-red">🟥 Expulsão adversária: ${esc(booked.name)} — 2 min em inferioridade</span>`;
+      m.log.push({html:rLine,cls:"step-sub"});appendLogEntry(rLine,true,"step-sub");recalculateFutureEvents();
+    }else if(booked && cardRoll<0.16){
+      m.awayYellowCards=m.awayYellowCards||[];
+      if(m.awayYellowCards.includes(booked.id)){
+        m.awaySentOffIds=m.awaySentOffIds||[];m.awaySentOffIds.push(booked.id);m.awayRedUntilMinute=m.minute+2;
+        const rLine=`<span class="cm-step-tag">↳</span><span class="badge-red">🟥 2.º amarelo adversário: ${esc(booked.name)} — 2 min em inferioridade</span>`;
+        m.log.push({html:rLine,cls:"step-sub"});appendLogEntry(rLine,true,"step-sub");recalculateFutureEvents();
+      }else{
+        m.awayYellowCards.push(booked.id);
+        const yLine=`<span class="cm-step-tag">↳</span><span class="badge-yellow">🟨 Amarelo adversário: ${esc(booked.name)}</span>`;
+        m.log.push({html:yLine,cls:"step-sub"});appendLogEntry(yLine,true,"step-sub");
+      }
+    }
+    ev.stepIndex++;if(ev.stepIndex>=ev.steps.length)m.index++;
+    renderLiveMatch();saveGame();return;
   }
 
   if(isLastStep && stepObj.outcome==="goal"){
@@ -3537,6 +3700,11 @@ function finishCupMatch(m){
   saveGame();renderLiveMatch();renderAll();
 }
 
+function sampleGoals(expected){
+  let lambda=clamp(expected,.25,5.2),limit=Math.exp(-lambda),k=0,prod=1;
+  do{k++;prod*=Math.random();}while(prod>limit&&k<9);
+  return k-1;
+}
 function finishLiveMatch(){
   stopMatchTimer();
   matchSpeed=0;
@@ -3563,7 +3731,7 @@ function finishLiveMatch(){
       if(pair.includes("user")||pair.includes(m.opponentId))return;
       let a=state.teams.find(t=>t.id===pair[0]),b=state.teams.find(t=>t.id===pair[1]);
       if(!a||!b)return;
-      let ga=rand(0,5),gb=rand(0,5);
+      let ga=sampleGoals(1.55+(a.rating-b.rating)*.055),gb=sampleGoals(1.35+(b.rating-a.rating)*.055);
       otherMatches.push({home:a.name,away:b.name,hg:ga,ag:gb});
       [ [a,ga,gb],[b,gb,ga] ].forEach(([t,gf,gagainst])=>{
         t.j++;t.gm+=gf;t.gs+=gagainst;
@@ -3783,6 +3951,12 @@ function renderLiveMatch(){
   let alertsHtml="";
   if(!m.finished && m.homeRedUntilMinute && m.minute < m.homeRedUntilMinute){
     alertsHtml+=`<div class="alert-red">🟥 <strong>Inferioridade numérica:</strong> até ao minuto ${m.homeRedUntilMinute}', salvo golo sofrido antes do fim do castigo.</div>`;
+  }
+  if(!m.finished && m.awayRedUntilMinute && m.minute < m.awayRedUntilMinute){
+    alertsHtml+=`<div class="notice">🟥 <strong>Adversário em inferioridade numérica</strong> até ao minuto ${m.awayRedUntilMinute}' — acelera o ritmo e procura o 5x4 ofensivo.</div>`;
+  }
+  if(!m.finished && af>=5){
+    alertsHtml+=`<div class="${af>=6?"alert-red":"alert-warn"}">⚠️ <strong>Faltas acumuladas (adversário): ${af}</strong> na parte — ${af>=6?"a partir da 6.ª falta há livre direto de 10m para nós!":"próxima falta dá livre direto de 10m para nós."}</div>`;
   }
   if(!m.finished && hf>=5){
     alertsHtml+=`<div class="${hf>=6?"alert-red":"alert-warn"}">⚠️ <strong>Faltas acumuladas (nossa equipa): ${hf}</strong> na parte — ${hf>=6?"a partir da 6.ª falta há livre direto de 10m!":"próxima falta dá livre direto de 10m!"}</div>`;
