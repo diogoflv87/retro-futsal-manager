@@ -1,4 +1,4 @@
-RETRO FUTSAL MANAGER — V1.37
+RETRO FUTSAL MANAGER — V1.38
 
 Ficheiros da versão PWA. Para publicar no GitHub/Vercel, coloca TODOS estes ficheiros na raiz do repositório, substituindo os ficheiros com o mesmo nome:
 - index.html
@@ -7,9 +7,9 @@ Ficheiros da versão PWA. Para publicar no GitHub/Vercel, coloca TODOS estes fic
 - retro-futsal-icon-192.png
 - retro-futsal-icon-512.png
 
-O site deve servir por HTTPS para permitir a instalação PWA. Depois do commit, aguarda que o Vercel termine o deployment. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.37.
+O site deve servir por HTTPS para permitir a instalação PWA. Depois do commit, aguarda que o Vercel termine o deployment. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.38.
 
-NOVIDADES V1.37
+NOVIDADES V1.38
 - Faltas acumuladas, cartões, expulsões e livre direto de 10 metros agora também se aplicam ao adversário.
 - Resultados dos outros jogos calculados a partir da força das equipas, em vez de valores totalmente aleatórios.
 - Corrigido o bónus duplicado da tática 1-3.
@@ -22,11 +22,21 @@ NOVIDADES V1.37
 - Correção da proteção de nomes/textos especiais na interface.
 
 COMPATIBILIDADE
-As carreiras guardadas da V1.35 devem continuar a abrir. Antes de testar a sério, exporta uma cópia da carreira atual na V1.37 assim que ela abrir.
+As carreiras guardadas da V1.35 devem continuar a abrir. Antes de testar a sério, exporta uma cópia da carreira atual na V1.38 assim que ela abrir.
 
-NOVIDADES VISUAIS V1.37 (protótipo A+B, com C nas estatísticas/histórico)
+NOVIDADES VISUAIS V1.38 (protótipo A+B, com C nas estatísticas/histórico)
 - Alma retro pixel com estrutura de manager moderno: painéis arredondados, hierarquia mais clara e cores do clube na interface.
 - Cartões de jogador mais colecionáveis, com destaque para potencial/estado.
 - Marcador ao vivo maior, comentários com mais presença e objetivo/relatório mais destacados.
 - Liga, calendário, estatísticas e histórico com leitura clássica mais densa, inspirada nos managers antigos.
-- Sem alterações às regras do jogo face à V1.36.
+- Sem alterações às regras do jogo face à V1.37.
+
+
+Novidades V1.38:
+- Cartas Bronze/Prata/Ouro/Elite/Diamante, selos especiais e número da camisola.
+- Capitão e vice-capitão com braçadeira e efeito de liderança.
+- Editor de jogadores melhorado: penteado, barba, acessório, expressão, cores divertidas e botão aleatório. O aspeto pode ser editado durante toda a carreira.
+- Cores do clube aplicadas ao tema, logótipo centrado e ícone novo.
+- Ordenação do plantel, resumo de disponibilidade pré-jogo, barra de momentum e vibração nos golos.
+- Prémios de fim de época e registo histórico.
+- Botão de jogar partida escondido depois do jogo terminar.
