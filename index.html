@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#10223d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Retro Futsal Manager">
 <link rel="manifest" href="retro-futsal-manifest.json"><link rel="apple-touch-icon" href="retro-futsal-icon-192.png">
-<title>Retro Futsal Manager · V1.38</title>
+<title>Retro Futsal Manager · V1.39</title>
 <style>
 :root{
   --bg:#07101c;
@@ -382,6 +382,25 @@ nav .nav-btn.active{background:linear-gradient(135deg,var(--club1),color-mix(in 
 .momentum-track{height:12px;border-radius:999px;overflow:hidden;background:linear-gradient(90deg,var(--club1) 0 50%,#dc2626 50% 100%);position:relative}
 .momentum-marker{position:absolute;top:-2px;width:4px;height:16px;background:#fff;border-radius:4px;box-shadow:0 0 8px #fff;transform:translateX(-50%)}
 .captain-selects{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.captain-selects label{flex:1;min-width:180px}
+
+/* V1.39 — reação adversária, relatório do treinador e conquistas */
+.special-badge{background:linear-gradient(135deg,#7c3aed,#db2777)!important;color:#fff!important;border-color:#f9a8d4!important;box-shadow:0 0 10px #db277766}
+.opponent-plan-alert{background:linear-gradient(135deg,#7c2d1244,#111827);border:1px solid #fb923c88;border-radius:14px;padding:11px 13px;margin:8px 0;color:#ffedd5}
+.coach-report{margin-top:12px;border:1px solid #ffd16666;background:linear-gradient(135deg,#ffd16618,#0b182c);border-radius:16px;padding:13px 14px;text-align:left}
+.coach-report h4{margin:0 0 8px;color:var(--accent);font-size:15px}
+.coach-report ul{margin:6px 0 10px;padding-left:19px;line-height:1.55}
+.coach-report .suggested-focus{background:#ffffff0d;border:1px solid #ffffff24;border-radius:12px;padding:10px 12px}
+.achievement-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:10px 0 18px}
+.achievement-card{border:1px solid #ffffff24;border-radius:16px;padding:13px;background:linear-gradient(160deg,#ffffff10,#ffffff04);min-height:128px}
+.achievement-card.locked{opacity:.58;filter:saturate(.45)}
+.achievement-card.unlocked{border-color:#ffd16688;background:linear-gradient(160deg,#ffd16624,#7c3aed18);box-shadow:inset 0 1px #ffffff22}
+.achievement-icon{font-size:28px;line-height:1;margin-bottom:7px}
+.achievement-title{font-weight:900;color:#fff;margin-bottom:4px}
+.achievement-desc{font-size:12px;color:var(--muted);line-height:1.45}
+.achievement-meta{font-size:11px;margin-top:9px;color:#fde68a;font-weight:800}
+.achievement-progress{height:7px;background:#ffffff18;border-radius:999px;overflow:hidden;margin-top:8px}
+.achievement-progress span{display:block;height:100%;background:linear-gradient(90deg,var(--club1),var(--accent));border-radius:999px}
+.new-achievements{margin-top:12px;border:1px solid #f9a8d488;background:linear-gradient(135deg,#db277722,#7c3aed18);border-radius:16px;padding:12px 14px}
 </style>
 </head>
 <body>
@@ -420,7 +439,7 @@ nav .nav-btn.active{background:linear-gradient(135deg,var(--club1),color-mix(in 
  </nav>
  <main class="container">
   <section id="dashboard" class="panel">
-   <div class="panel-title">Base de Gestão do Clube <span class="pill" id="division-label">3.ª Divisão</span><span class="pill">V1.38 · Visual A+B · Retro moderno</span></div>
+   <div class="panel-title">Base de Gestão do Clube <span class="pill" id="division-label">3.ª Divisão</span><span class="pill">V1.39 · Reação adversária · Conquistas</span></div>
    <div class="stats-grid">
     <div class="stat-box">Clube<strong id="dash-club">—</strong></div>
     <div class="stat-box">Treinador<strong id="dash-coach">—</strong></div>
@@ -483,6 +502,7 @@ nav .nav-btn.active{background:linear-gradient(135deg,var(--club1),color-mix(in 
   <section id="training" class="panel hidden">
    <div class="panel-title">Plano semanal de treino <span class="pill">1 sessão por jornada</span></div>
    <p class="muted" style="margin-bottom:12px">Escolhe o foco e a intensidade. Treinos mais exigentes aceleram a evolução, mas cansam mais os atletas. Ao escolher um jogador, quase todo o desenvolvimento fica concentrado nele. Lesionados não treinam.</p>
+   <div id="training-suggestion"></div>
    <div class="training-plan-grid">
     <div class="form-group"><label>Foco da sessão</label><select id="training-focus"><option value="attack">⚡ Ataque e finalização</option><option value="defense">🛡️ Defesa e organização</option><option value="physical">💪 Condição física</option><option value="technical">🎯 Técnica e passe</option><option value="speed">🏃 Velocidade</option><option value="dribble">🪄 Drible</option><option value="recovery">🧘 Recuperação</option></select></div>
     <div class="form-group"><label>Intensidade</label><select id="training-intensity"><option value="light">Leve — recuperação e moral</option><option value="normal" selected>Normal — equilíbrio</option><option value="intense">Intensa — mais evolução e desgaste</option></select></div>
@@ -759,7 +779,7 @@ function rollPotentialTier(){
   return r<0.02?4:r<0.12?3:r<0.42?2:r<0.82?1:0;
 }
 function createPlayer(id,pos){
-  let p={id,name:randomName(),pos,age:rand(17,18),potential:rand(62,88),morale:75,injury:0,stamina:100,xp:0,goals:0,assists:0,matches:0,avgRating:null,value:15000,form:50,hair:HAIRS[rand(0,HAIRS.length-1)],skin:SKINS[rand(0,SKINS.length-1)],feature:FEATURES[rand(0,FEATURES.length-1)],hairStyle:["classic","fade","longhair","ponytail","curly","bun","mohawk","afro","bald","spiky"][rand(0,9)],beardStyle:["none","none","beard","mustache","goatee"][rand(0,4)],accessory:["none","none","headband","glasses"][rand(0,3)],expression:["smile","serious","determined","happy"][rand(0,3)],shirtNumber:rand(1,99),seasonGoals:0,seasonAssists:0,seasonMatches:0,motmCount:0,lastKnownOvr:null,vel:rand(50,69),rem:rand(50,69),pas:rand(50,69),dri:rand(50,69),def:rand(50,69),fis:rand(50,69),transferListed:false,askingPrice:null};
+  let p={id,name:randomName(),pos,age:rand(17,18),potential:rand(62,88),morale:75,injury:0,stamina:100,xp:0,goals:0,assists:0,matches:0,avgRating:null,value:15000,form:50,hair:HAIRS[rand(0,HAIRS.length-1)],skin:SKINS[rand(0,SKINS.length-1)],feature:FEATURES[rand(0,FEATURES.length-1)],hairStyle:["classic","fade","longhair","ponytail","curly","bun","mohawk","afro","bald","spiky"][rand(0,9)],beardStyle:["none","none","beard","mustache","goatee"][rand(0,4)],accessory:["none","none","headband","glasses"][rand(0,3)],expression:["smile","serious","determined","happy"][rand(0,3)],shirtNumber:rand(1,99),seasonGoals:0,seasonAssists:0,seasonMatches:0,motmCount:0,specialSeals:[],lastKnownOvr:null,vel:rand(50,69),rem:rand(50,69),pas:rand(50,69),dri:rand(50,69),def:rand(50,69),fis:rand(50,69),transferListed:false,askingPrice:null};
   let tierIdx=rollPotentialTier();
   p.potentialTier=POTENTIALS[tierIdx].id;
   p.potentialCap=POTENTIALS[tierIdx].cap;
@@ -769,7 +789,7 @@ function createPlayer(id,pos){
 }
 function freshState(club,coach,c1,c2){
   return{
-    version:7.7,isConfigured:true,clubName:club,coachName:coach,color1:c1,color2:c2,
+    version:7.8,isConfigured:true,clubName:club,coachName:coach,color1:c1,color2:c2,
     budget:180000,season:1,division:3,round:1,coachLevel:1,coachXP:0,coachNextXP:100,coachPoints:0,
     coachPerks:{
       fitness:0,
@@ -780,7 +800,7 @@ function freshState(club,coach,c1,c2){
       assistant:0
     },
     reputation:1,
-    captainId:null,viceCaptainId:null,seasonAwards:[],tactic:"3-1",posture:"normal",fiveVFour:false,startingLineup:[],
+    captainId:null,viceCaptainId:null,seasonAwards:[],achievements:{},achievementStats:{cleanSheets:0,currentWinStreak:0,currentUnbeatenStreak:0,bestWinStreak:0,bestUnbeatenStreak:0,captainMatches:0,cupWins:0,bestComebackDeficit:0,bestMatchGoals:0,youthDebuts:0},lastCoachReport:null,tactic:"3-1",posture:"normal",fiveVFour:false,startingLineup:[],
     players:[],teams:[],fixtures:[],cupFixtures:{},cupEliminated:false,cupWinner:false,cupResults:[],
     pendingTransfers:[],pendingCupRound:null,autoSubsEnabled:false,autoSubThreshold:40,
     results:[],trainingDone:false,lastTrainingType:null,lastTrainingGains:[],awaitingWeekAdvance:false,directionObjective:null,
@@ -1786,12 +1806,12 @@ function opponentReportHtml(opp,isCup=false){
   const played=Number(opp.j||0),ppg=played?(Number(opp.pts||0)/played):0;
   const form=isCup?"Jogo a eliminar: gestão emocional e faltas são decisivas.":played?`${ppg.toFixed(2)} pontos/jogo · ${(Number(opp.gm||0)/played).toFixed(1)} golos marcados/jogo · ${(Number(opp.gs||0)/played).toFixed(1)} sofridos/jogo.`:"Ainda sem jogos registados nesta época.";
   const threat=opp.rating>=76?"Ameaça alta":opp.rating>=66?"Ameaça média-alta":opp.rating>=58?"Ameaça média":"Ameaça controlada";
-  return `<strong>🔎 Relatório do adversário — ${esc(opp.name)}</strong><div style="margin-top:6px"><span class="pill">${threat} · Força ${opp.rating}</span></div><div style="margin-top:8px"><strong>Estilo:</strong> ${st.name}<br><strong>Ponto forte:</strong> ${st.strength}<br><strong>Ponto fraco:</strong> ${st.weakness}<br><strong>Forma:</strong> ${form}<br><strong>Plano sugerido:</strong> ${st.advice}</div>`;
+  return `<strong>🔎 Relatório do adversário — ${esc(opp.name)}</strong><div style="margin-top:6px"><span class="pill">${threat} · Força ${opp.rating}</span></div><div style="margin-top:8px"><strong>Estilo:</strong> ${st.name}<br><strong>Ponto forte:</strong> ${st.strength}<br><strong>Ponto fraco:</strong> ${st.weakness}<br><strong>Forma:</strong> ${form}<br><strong>Plano sugerido:</strong> ${st.advice}<br><strong>Plano inicial provável:</strong> ${opponentPlanLabel(initialOpponentPlan(opp.name).mode)}.<br><strong>Reação durante o jogo:</strong> se o resultado apertar, o treinador adversário pode subir a pressão, baixar o bloco ou meter guarda-redes avançado nos minutos finais. O comentário avisa a mudança.</div>`;
 }
 function exportCareer(){
   if(!state||!currentProfile){alert("Abre uma carreira antes de exportar.");return;}
   saveGame();
-  const payload={app:"Retro Futsal Manager",version:"1.38",exportedAt:new Date().toISOString(),profile:currentProfile,state};
+  const payload={app:"Retro Futsal Manager",version:"1.39",exportedAt:new Date().toISOString(),profile:currentProfile,state};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   const a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
@@ -1935,7 +1955,10 @@ function renderPostMatchNextBox(){
   box.innerHTML=`
     <div class="panel-title" style="margin-bottom:6px">📌 Resumo Pós-Jogo · ${esc(outcomeLabel)} (${m.homeGoals}–${m.awayGoals}) <span class="pill">${rank}.º lugar na Liga</span></div>
     <p class="muted" style="margin:0;font-size:12.5px">${cupNext?`Próximo desafio: <strong>Taça de Portugal — ${esc(cupNext.stage)}</strong> vs <strong>${esc(cupNext.oppName)}</strong>.`:state.round>TOTAL_LEAGUE_ROUNDS?"Época concluída — podes fechar a época aqui mesmo ou consultar a Liga.":`Próximo desafio: <strong>Jornada ${state.round}/${TOTAL_LEAGUE_ROUNDS}</strong> vs <strong>${esc(nextOpp?.name||"Adversário")}</strong> (${nextPair?.isHome?"Casa":"Fora"}).`}${motmExtra}</p>
-    <div class="stats-grid" style="margin-top:10px"><div class="stat-box">Remates<strong>${m.stats?.homeShots||0} – ${m.stats?.awayShots||0}</strong></div><div class="stat-box">Posse<strong>${Math.round(m.stats?.homePoss||50)}% – ${100-Math.round(m.stats?.homePoss||50)}%</strong></div><div class="stat-box">Faltas<strong>${m.stats?.homeFouls||0} – ${m.stats?.awayFouls||0}</strong></div><div class="stat-box">Árbitro<strong>${esc(m.referee||"—")}</strong></div></div><div class="flex" style="margin-top:10px">${nextActionHtml}${secondaryBtn}</div>
+    <div class="stats-grid" style="margin-top:10px"><div class="stat-box">Remates<strong>${m.stats?.homeShots||0} – ${m.stats?.awayShots||0}</strong></div><div class="stat-box">Posse<strong>${Math.round(m.stats?.homePoss||50)}% – ${100-Math.round(m.stats?.homePoss||50)}%</strong></div><div class="stat-box">Faltas<strong>${m.stats?.homeFouls||0} – ${m.stats?.awayFouls||0}</strong></div><div class="stat-box">Árbitro<strong>${esc(m.referee||"—")}</strong></div></div>
+    ${state.lastCoachReport?coachReportHtml(state.lastCoachReport):""}
+    ${(m.newAchievements||[]).length?`<div class="new-achievements"><strong>🏅 Conquista${m.newAchievements.length>1?"s":""} desbloqueada${m.newAchievements.length>1?"s":""}!</strong><div style="margin-top:6px">${m.newAchievements.map(x=>esc(x)).join("<br>")}</div><div class="muted" style="font-size:12px;margin-top:6px">Vê o armário completo em Estatísticas. Recompensas já aplicadas, sem packs pagos.</div></div>`:""}
+    <div class="flex" style="margin-top:10px">${nextActionHtml}${secondaryBtn}</div>
   `;
 }
 
@@ -2210,7 +2233,7 @@ function createCareer(){
 }
 
 function normalizeState(s){
-  s.version=7.7;
+  s.version=7.8;
   s.awaitingWeekAdvance=!!s.awaitingWeekAdvance;
   s.directionObjective=s.directionObjective||{title:"Evitar a descida",detail:"Terminar a época fora dos dois últimos lugares.",type:"survival"};
   s.division=s.division||3;
@@ -2232,7 +2255,7 @@ function normalizeState(s){
   s.fiveVFour=!!s.fiveVFour;
   s.lastTrainingGains=Array.isArray(s.lastTrainingGains)?s.lastTrainingGains:[];
   s.lastTrainingType=s.lastTrainingType||null;
-  s.captainId=s.captainId||null;s.viceCaptainId=s.viceCaptainId||null;s.seasonAwards=Array.isArray(s.seasonAwards)?s.seasonAwards:[];
+  s.captainId=s.captainId||null;s.viceCaptainId=s.viceCaptainId||null;s.seasonAwards=Array.isArray(s.seasonAwards)?s.seasonAwards:[];s.achievements=(s.achievements&&typeof s.achievements==='object')?s.achievements:{};s.lastCoachReport=s.lastCoachReport||null;
   s.inbox=Array.isArray(s.inbox)?s.inbox:[];
   s.players=(s.players||[]).map((p,i)=>{
     p.id=p.id??i+1;
@@ -2247,14 +2270,14 @@ function normalizeState(s){
     p.beardStyle=p.beardStyle||(p.feature==="beard"?"beard":"none");
     p.accessory=p.accessory||(p.feature==="headband"?"headband":p.feature==="cap"?"cap":p.feature==="glasses"?"glasses":"none");
     p.expression=p.expression||"smile";p.shirtNumber=clamp(Number(p.shirtNumber)||((i%99)+1),1,99);
-    p.seasonGoals=p.seasonGoals||0;p.seasonAssists=p.seasonAssists||0;p.seasonMatches=p.seasonMatches||0;p.motmCount=p.motmCount||0;
+    p.seasonGoals=p.seasonGoals||0;p.seasonAssists=p.seasonAssists||0;p.seasonMatches=p.seasonMatches||0;p.motmCount=p.motmCount||0;p.specialSeals=Array.isArray(p.specialSeals)?p.specialSeals:[];
     p.askingPrice=p.askingPrice||null;
     if(typeof p.avgRating!=="number") p.avgRating=null;
     let t=potentialFor(p);
     p.potentialTier=t.id;p.potentialCap=t.cap;p.potential=t.cap;p.value=valueOf(p);
     return p;
   });
-  s.nextId=Math.max(s.nextId||1,...s.players.map(p=>p.id+1));
+  s.nextId=Math.max(s.nextId||1,...s.players.map(p=>p.id+1));ensureAchievementState(s);syncHistoricalAchievements(s);
   s.startingLineup=Array.isArray(s.startingLineup)?s.startingLineup:[];
   const leagueFormatChanged=!(Array.isArray(s.teams)&&s.teams.length===11&&Array.isArray(s.fixtures)&&s.fixtures.length===TOTAL_LEAGUE_ROUNDS);
   s.teams=(s.teams&&s.teams.length>=11)?s.teams.slice(0,11):newTeams(s);
@@ -2359,6 +2382,13 @@ function tacticMods(m=null){
     t.a += 0.12;
     t.d += 0.14;
   }
+  if(m && m.opponentPlan){
+    const planMods=opponentPlanMods(m.opponentPlan.mode);
+    t.a += planMods.a;
+    t.d += planMods.d;
+  }
+  t.a=clamp(t.a,.68,1.42);
+  t.d=clamp(t.d,.58,1.34);
   return t;
 }
 
@@ -2439,7 +2469,7 @@ function getManOfTheMatch(m=null){
 function cardRarity(o){return o>=90?{cls:"tier-diamond",label:"💎 Diamante"}:o>=85?{cls:"tier-elite",label:"Elite"}:o>=75?{cls:"tier-gold",label:"Ouro"}:o>=65?{cls:"tier-silver",label:"Prata"}:{cls:"",label:"Bronze"}}
 function ensureCaptaincy(){if(!state||!state.players?.length)return;const ids=state.players.map(p=>p.id);if(!ids.includes(state.captainId))state.captainId=(state.players.slice().sort((a,b)=>calcOverall(b)-calcOverall(a))[0]||{}).id||null;if(!ids.includes(state.viceCaptainId)||state.viceCaptainId===state.captainId)state.viceCaptainId=(state.players.filter(p=>p.id!==state.captainId).sort((a,b)=>calcOverall(b)-calcOverall(a))[0]||{}).id||null}
 function activeCaptainId(onCourtIds=null){ensureCaptaincy();const pool=onCourtIds||state.startingLineup||[];if(pool.includes(state.captainId))return state.captainId;if(pool.includes(state.viceCaptainId))return state.viceCaptainId;return state.captainId}
-function playerBadges(p){ensureCaptaincy();const b=[];const lastMotm=(state.results||[]).slice(-1)[0]?.motm;if(p.id===state.captainId)b.push('<span class="card-badge captain-badge">© Capitão</span>');else if(p.id===state.viceCaptainId)b.push('<span class="card-badge">Vice-capitão</span>');if(lastMotm&&lastMotm===p.name)b.push('<span class="card-badge">⭐ Estrela da Jornada</span>');if((p.form||50)>=72||p.morale>=85)b.push('<span class="card-badge">🔥 Em Forma</span>');if(p.age<=20&&potentialFor(p).cap>=79)b.push('<span class="card-badge">🌱 Jovem Promessa</span>');if((p.pos==="GR"||p.pos==="FIX")&&calcOverall(p)>=75)b.push('<span class="card-badge">🧱 Muralha</span>');const topGoals=Math.max(0,...state.players.map(x=>x.seasonGoals||x.goals||0));if(topGoals>0&&(p.seasonGoals||p.goals||0)===topGoals)b.push('<span class="card-badge">🎯 Finalizador</span>');return b.length?`<div class="card-badges">${b.join("")}</div>`:""}
+function playerBadges(p){ensureCaptaincy();const b=[];const lastMotm=(state.results||[]).slice(-1)[0]?.motm;if(p.id===state.captainId)b.push('<span class="card-badge captain-badge">© Capitão</span>');else if(p.id===state.viceCaptainId)b.push('<span class="card-badge">Vice-capitão</span>');if(lastMotm&&lastMotm===p.name)b.push('<span class="card-badge">⭐ Estrela da Jornada</span>');if((p.form||50)>=72||p.morale>=85)b.push('<span class="card-badge">🔥 Em Forma</span>');if(p.age<=20&&potentialFor(p).cap>=79)b.push('<span class="card-badge">🌱 Jovem Promessa</span>');if((p.pos==="GR"||p.pos==="FIX")&&calcOverall(p)>=75)b.push('<span class="card-badge">🧱 Muralha</span>');const topGoals=Math.max(0,...state.players.map(x=>x.seasonGoals||x.goals||0));if(topGoals>0&&(p.seasonGoals||p.goals||0)===topGoals)b.push('<span class="card-badge">🎯 Finalizador</span>');(p.specialSeals||[]).slice(-3).forEach(seal=>b.push(`<span class="card-badge special-badge">${esc(seal.label||seal.id)}</span>`));return b.length?`<div class="card-badges">${b.join("")}</div>`:""}
 function setCaptain(kind,value){const id=Number(value)||null;if(kind==="captain")state.captainId=id;else state.viceCaptainId=id;if(state.captainId===state.viceCaptainId){if(kind==="captain")state.viceCaptainId=null;else state.captainId=null}ensureCaptaincy();saveGame();renderSquad();renderDashboard()}
 function renderCaptainPanel(){const box=$("captain-panel");if(!box||!state)return;ensureCaptaincy();const opts=sel=>state.players.slice().sort((a,b)=>calcOverall(b)-calcOverall(a)).map(p=>`<option value="${p.id}" ${p.id===sel?"selected":""}>${esc(p.name)} · ${p.pos} · OVR ${calcOverall(p)}</option>`).join("");box.innerHTML=`<strong>© Liderança da equipa</strong><div class="muted" style="font-size:12px;margin-top:3px">O capitão usa braçadeira, aparece na carta e ajuda a moral dos jovens. Se não jogar, o vice assume.</div><div class="captain-selects"><label>Capitão<select onchange="setCaptain('captain',this.value)">${opts(state.captainId)}</select></label><label>Vice-capitão<select onchange="setCaptain('vice',this.value)">${opts(state.viceCaptainId)}</select></label></div>`}
 function checkCardEvolution(p,beforeOvr){const after=calcOverall(p);if(beforeOvr==null||after<=beforeOvr)return null;const rb=cardRarity(beforeOvr),ra=cardRarity(after);return ra.label!==rb.label?`💎 ${p.name} subiu para ${ra.label}! ${beforeOvr} → ${after}`:`📈 ${p.name} subiu de OVR: ${beforeOvr} → ${after}`}
@@ -2517,7 +2547,7 @@ function renderDashboard(){
   renderInbox();
   renderCoachPanel();
   let objectiveBox=$("club-objective-box");
-  if(objectiveBox){let ob=state.directionObjective||{title:"Manter o clube competitivo",detail:"Cumprir as expectativas da direção."};let hist=(state.seasonHistory||[]).slice(0,4);objectiveBox.innerHTML=`<div class="club-objective"><strong>🎯 Objetivo da direção — Época ${state.season}</strong><div style="font-size:15px;color:var(--gold);font-weight:bold;margin-top:4px">${esc(ob.title)}</div><div class="muted" style="font-size:12px">${esc(ob.detail)}</div><div class="muted" style="font-size:12px;margin-top:8px">⭐ Reputação do treinador: ${state.managerReputation||state.reputation||1}/100</div>${hist.length?`<div style="font-size:12px;margin-top:8px"><strong>Histórico de carreira</strong>${hist.map(h=>`<div class="muted">Época ${h.season} · ${h.division}.ª Div. · ${h.rank}.º lugar ${h.promoted?"· Subida":h.relegated?"· Descida":""}</div>`).join("")}</div>`:""}</div>`;}
+  if(objectiveBox){let ob=state.directionObjective||{title:"Manter o clube competitivo",detail:"Cumprir as expectativas da direção."};let hist=(state.seasonHistory||[]).slice(0,4);objectiveBox.innerHTML=`<div class="club-objective"><strong>🎯 Objetivo da direção — Época ${state.season}</strong><div style="font-size:15px;color:var(--gold);font-weight:bold;margin-top:4px">${esc(ob.title)}</div><div class="muted" style="font-size:12px">${esc(ob.detail)}</div><div class="muted" style="font-size:12px;margin-top:8px">⭐ Reputação do treinador: ${state.managerReputation||state.reputation||1}/100</div><div style="font-size:12px;margin-top:8px">🏅 Conquistas: <strong>${achievementCount()}/${ACHIEVEMENTS.length}</strong> <button type="button" class="secondary-btn" style="margin-left:8px;padding:5px 9px;min-height:30px" onclick="goToStatsTab()">Ver armário</button></div>${hist.length?`<div style="font-size:12px;margin-top:8px"><strong>Histórico de carreira</strong>${hist.map(h=>`<div class="muted">Época ${h.season} · ${h.division}.ª Div. · ${h.rank}.º lugar ${h.promoted?"· Subida":h.relegated?"· Descida":""}</div>`).join("")}</div>`:""}</div>`;}
   const bindTool=(id,tab)=>{let b=$(id);if(b)b.onclick=()=>{let nav=document.querySelector(`nav .nav-btn[onclick*="'${tab}'"]`);showTab(tab,nav);};};
   bindTool("club-tool-market","market");bindTool("club-tool-scouts","scouts");bindTool("club-tool-league","league");
 }
@@ -2667,16 +2697,22 @@ function training(type,intensity="normal",individualId=""){
     else {p.morale=clamp(p.morale+(intensity==="intense"?0:2),20,100);p.stamina=clamp(p.stamina-fatigue+extraRecovery,15,100);}
     p.xp=(p.xp||0)+(individualId?(targeted?18:0):5);p.value=valueOf(p);
   });
-  state.trainingDone=true;state.lastTrainingType=type;state.lastTrainingIntensity=intensity;state.lastTrainingGains=gains;
+  state.trainingDone=true;state.lastTrainingType=type;state.lastTrainingIntensity=intensity;state.lastTrainingGains=gains;if(state.lastCoachReport)state.lastCoachReport.used=true;
   let evolutions=state.players.map(p=>checkCardEvolution(p,beforeOvr[p.id])).filter(Boolean);
   if(gains.length)addInboxMessage({type:"info",title:"📈 Evolução no treino da semana",body:`A sessão de <strong>${statName}</strong> rendeu evolução em <strong>${gains.length}</strong> atleta(s).${evolutions.length?`<br><strong>${evolutions.map(esc).join("<br>")}</strong>`:""}`});
+  const unlockedAchievements=checkAchievements({training:true});
   let intensityLabel={light:"leve",normal:"normal",intense:"intensa"}[intensity];
-  $("trainingResult").textContent=`Treino ${intensityLabel} concluído (${statName}): ${gains.length} evolução(ões). ${fatigue?`Desgaste adicional: ${fatigue}%.`:"Foco na recuperação."}${evolutions.length?" "+evolutions.join(" · "):""}`;
+  $("trainingResult").textContent=`Treino ${intensityLabel} concluído (${statName}): ${gains.length} evolução(ões). ${fatigue?`Desgaste adicional: ${fatigue}%.`:"Foco na recuperação."}${evolutions.length?" "+evolutions.join(" · "):""}${unlockedAchievements.length?" 🏅 "+unlockedAchievements.map(a=>a.title).join(" · "):""}`;
   saveGame();renderSquad();renderDashboard();renderTrainingStatus();renderTrainingGainsLists();renderMatchTrainingStrip();
 }
 function renderTrainingStatus(){
   if($("training-status"))$("training-status").textContent=state.trainingDone?"Treino desta jornada já realizado.":"Ainda podes realizar o treino desta jornada.";
   let sel=$("training-player");if(sel){let old=sel.value;sel.innerHTML='<option value="">Sem foco individual</option>'+state.players.map(p=>`<option value="${p.id}">${esc(p.name)} · ${p.pos}</option>`).join("");if(old)sel.value=old;}
+  const host=$("training-suggestion");
+  if(host){
+    const report=state.lastCoachReport;
+    host.innerHTML=report&&!report.used?`<div class="coach-report" style="margin:0 0 14px"><h4>🧠 Sugestão do último relatório</h4><div>${esc(report.matchLabel||"Último jogo")}</div><div class="suggested-focus" style="margin-top:9px"><strong>Foco sugerido:</strong> ${esc(report.focusLabel)} · Intensidade ${esc(report.intensityLabel||report.intensity)}${report.playerName?` · Foco individual: ${esc(report.playerName)}`:""}<div class="muted" style="font-size:12px;margin-top:4px">${esc(report.reason||"")}</div></div><div class="flex" style="margin-top:10px"><button type="button" class="primary-btn" onclick="applySuggestedTrainingFocus()">Aplicar foco sugerido</button></div><div class="muted" style="font-size:12px;margin-top:7px">Aplicar só preenche as escolhas. O treino só acontece quando carregares em «Realizar treino semanal».</div></div>`:"";
+  }
 }
 
 function createScoutCandidate(i=0,competition=null){
@@ -2966,11 +3002,337 @@ function matchStatsHtml(m){
   let af=m.halfFouls?m.halfFouls.away:0;
   return `<div class="stat-box">Remates<strong>${m.stats.homeShots} – ${m.stats.awayShots}</strong></div><div class="stat-box">À baliza<strong>${m.stats.homeOn} – ${m.stats.awayOn}</strong></div><div class="stat-box">Posse estimada<strong>${m.stats.homePoss}% – ${100-m.stats.homePoss}%</strong></div><div class="stat-box">Faltas (Parte)<strong>${hf} – ${af}</strong></div>`;
 }
+
+/* ================= V1.39 — reação adversária, relatório e conquistas ================= */
+function opponentStyleIndex(name){
+  return [...String(name||"")].reduce((a,c)=>a+c.charCodeAt(0),0)%4;
+}
+function initialOpponentPlan(name){
+  const mode=["pressure","lowblock","balanced","balanced"][opponentStyleIndex(name)]||"balanced";
+  return {mode,initialMode:mode,sinceMinute:0,lastChangeMinute:0,reactions:[]};
+}
+function opponentPlanLabel(mode){
+  return {
+    balanced:"Plano equilibrado",
+    pressure:"Pressão alta e transições rápidas",
+    flykeeper:"Guarda-redes avançado (5x4)",
+    lowblock:"Bloco baixo e contra-ataque",
+    compact_counter:"Bloco compacto e contra-ataque",
+    mark_pivot:"Marcação fixa ao pivot"
+  }[mode]||"Plano equilibrado";
+}
+function opponentPlanHint(mode){
+  return {
+    balanced:"Mantém a identidade inicial. Procura o espaço nas costas da primeira linha.",
+    pressure:"Saída calma, pivot a segurar e evitar passes horizontais sob pressão.",
+    flykeeper:"Defende compacto e ataca a baliza exposta logo na recuperação.",
+    lowblock:"Circulação paciente, mobilidade 4-0 e remate exterior para abrir espaço.",
+    compact_counter:"Evita perdas frontais e equilibra a cobertura antes de acelerar.",
+    mark_pivot:"Usa o ala contrário e rotações para libertar o pivot da marcação."
+  }[mode]||"Mantém a identidade inicial.";
+}
+function opponentPlanMods(mode){
+  return {
+    balanced:{a:0,d:0},
+    pressure:{a:-0.014,d:-0.017},
+    flykeeper:{a:0.035,d:-0.048},
+    lowblock:{a:-0.027,d:0.022},
+    compact_counter:{a:-0.017,d:-0.017},
+    mark_pivot:{a:-0.020,d:0.005}
+  }[mode]||{a:0,d:0};
+}
+function trackScoreState(m){
+  if(!m)return;
+  m.maxDeficit=Math.max(Number(m.maxDeficit)||0,(m.awayGoals||0)-(m.homeGoals||0));
+  m.maxLead=Math.max(Number(m.maxLead)||0,(m.homeGoals||0)-(m.awayGoals||0));
+}
+function recordMatchScorer(m,scorer){
+  if(!m||!scorer)return;
+  m.scorerCounts=m.scorerCounts||{};
+  m.scorerCounts[scorer.id]=(m.scorerCounts[scorer.id]||0)+1;
+}
+function desiredOpponentPlan(m,minute){
+  const diff=(m.awayGoals||0)-(m.homeGoals||0); // positivo = adversário a ganhar
+  const initial=m.opponentPlan?.initialMode||"balanced";
+  if(minute>=37 && diff<0)return "flykeeper";
+  if(minute>=35){
+    if(diff<=-2)return "flykeeper";
+    if(diff===-1)return "pressure";
+    if(diff>=2)return "lowblock";
+    if(diff===1)return "compact_counter";
+    return initial;
+  }
+  if(minute>=30){
+    if(diff<=-2)return "pressure";
+    if(diff>=2)return "lowblock";
+    if(minute>=32 && diff===1)return "compact_counter";
+  }
+  const userPlanAge=minute-(Number(m.userPlanSince)||0);
+  if(minute>=20 && userPlanAge>=14){
+    if(state.fiveVFour || state.tactic==="1-3")return "compact_counter";
+    if(state.tactic==="4-0")return "pressure";
+    if(state.tactic==="3-1" && diff<0)return "mark_pivot";
+    if(state.tactic==="2-2" && diff<=0)return "pressure";
+  }
+  if(minute>=20){
+    if(diff<=-2)return "pressure";
+    if(diff>=2)return "lowblock";
+  }
+  if(minute>=14 && (state.fiveVFour || state.tactic==="1-3") && diff<=0)return "compact_counter";
+  return initial;
+}
+function maybeOpponentReaction(m,minute){
+  if(!m||m.finished||minute>=40)return false;
+  if(!m.opponentPlan)m.opponentPlan=initialOpponentPlan(m.opponentName);
+  const userKey=`${state.tactic}|${state.posture||"normal"}|${state.fiveVFour?"5x4":"normal"}`;
+  if(m.userPlanKey!==userKey){m.userPlanKey=userKey;m.userPlanSince=minute;}
+  if(minute<14)return false;
+  const desired=desiredOpponentPlan(m,minute);
+  const plan=m.opponentPlan;
+  if(desired===plan.mode)return false;
+  plan.reactions=Array.isArray(plan.reactions)?plan.reactions:[];
+  if(plan.reactions.length>=5)return false;
+  const sinceLast=minute-(Number(plan.lastChangeMinute)||0);
+  if(sinceLast<5 && !(desired==="flykeeper" && minute>=36) && !(plan.mode==="flykeeper" && (m.awayGoals||0)>=(m.homeGoals||0)))return false;
+  const previous=plan.mode;
+  plan.mode=desired;
+  plan.sinceMinute=minute;
+  plan.lastChangeMinute=minute;
+  plan.reactions.push({minute,from:previous,to:desired,score:`${m.homeGoals}-${m.awayGoals}`});
+  const reason=desired==="flykeeper"?"está a perder e arrisca tudo":desired==="pressure"?"sobe linhas para recuperar a bola mais cedo":desired==="lowblock"?"protege a vantagem e fecha o meio":desired==="compact_counter"?"fecha por dentro e prepara a saída rápida":desired==="mark_pivot"?"tenta anular o nosso pivot":"recompõe o plano inicial";
+  const line=`<span class="cm-sys">🧠 ${String(minute).padStart(2,"0")}' REAÇÃO DO ADVERSÁRIO — ${esc(m.opponentName)} ${esc(reason)}: ${esc(opponentPlanLabel(desired))}. ${esc(opponentPlanHint(desired))}</span>`;
+  m.log.push({html:line,cls:""});
+  appendLogEntry(line);
+  updateCmTicker(`${String(minute).padStart(2,"0")}' — Adversário muda: ${opponentPlanLabel(desired)}`,"away");
+  recalculateFutureEvents();
+  return true;
+}
+function averagePlayedStamina(m){
+  const ids=(m?.playedPlayers||[]).length?m.playedPlayers:(state.startingLineup||[]);
+  const vals=ids.map(id=>state.players.find(p=>p.id===id)).filter(Boolean).map(p=>Number(p.stamina)||0);
+  return vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length):100;
+}
+function trainingFocusLabel(focus){
+  return {attack:"⚡ Ataque e finalização",defense:"🛡️ Defesa e organização",physical:"💪 Condição física",technical:"🎯 Técnica e passe",speed:"🏃 Velocidade",dribble:"🪄 Drible",recovery:"🧘 Recuperação"}[focus]||focus;
+}
+function buildCoachReport(m,ctx={}){
+  const st=m.stats||{};
+  const homeShots=Number(st.homeShots||0),awayShots=Number(st.awayShots||0);
+  const homeOn=Number(st.homeOn||0),awayOn=Number(st.awayOn||0);
+  const poss=Math.round(Number(st.homePoss||50));
+  const fouls=Number(st.homeFouls||0),awayFouls=Number(st.awayFouls||0);
+  const avgStamina=Number.isFinite(Number(m.avgStaminaEnd))?Number(m.avgStaminaEnd):averagePlayedStamina(m);
+  const won=!!ctx.won,draw=!!ctx.draw;
+  const notes=[];
+  const add=(priority,text)=>notes.push({priority,text});
+  if(homeShots>=8 && m.homeGoals===0)add(100,`Criámos ${homeShots} remates (${homeOn} à baliza), mas faltou frieza na finalização.`);
+  else if(homeShots>0 && m.homeGoals/homeShots>=0.34)add(72,`Eficácia forte: ${m.homeGoals} golo(s) em ${homeShots} remates. A equipa escolheu bem os momentos para rematar.`);
+  else if(homeShots<awayShots-3)add(88,`O adversário rematou mais (${awayShots} contra ${homeShots}); precisamos de chegar mais vezes a zonas de finalização.`);
+  else add(55,`Volume ofensivo equilibrado: ${homeShots} remates, ${homeOn} enquadrados com a baliza.`);
+  if(m.awayGoals===0)add(86,`Baliza a zero: organização defensiva sólida e boa proteção do meio.`);
+  else if(m.awayGoals>=3)add(96,`Sofremos ${m.awayGoals} golos e permitimos ${awayOn} remates à baliza; a cobertura após a perda tem de melhorar.`);
+  else if(awayShots>=homeShots+4)add(82,`Concedemos demasiadas chegadas (${awayShots} remates adversários); fechar linhas interiores é prioridade.`);
+  else add(52,`Defensivamente controlámos os principais perigos, com ${awayShots} remates sofridos.`);
+  if(poss<42)add(84,`Posse baixa (${poss}%): a saída sob pressão precisa de mais apoios e calma com bola.`);
+  else if(poss>=58)add(64,`Controlámos a posse (${poss}%) e conseguimos jogar no meio-campo adversário.`);
+  else add(48,`Posse equilibrada (${poss}%); o jogo decidiu-se nos detalhes e nas transições.`);
+  if(fouls>=6)add(94,`Disciplina a rever: ${fouls} faltas abriram a porta a livres diretos de 10 metros.`);
+  else if(awayFouls>=6)add(68,`Forçámos ${awayFouls} faltas adversárias e ganhámos vantagem nas bolas paradas.`);
+  if(avgStamina<45)add(98,`A equipa terminou muito desgastada (condição média ${avgStamina}%); rotações e recuperação têm de entrar no plano.`);
+  else if(avgStamina>=68)add(58,`Boa resposta física: condição média final de ${avgStamina}%.`);
+  const reactions=m.opponentPlan?.reactions||[];
+  if(reactions.length){
+    const finalPlan=opponentPlanLabel(m.opponentPlan.mode);
+    add(won?76:90,`O adversário reagiu ${reactions.length} vez(es) e terminou em «${finalPlan}». ${won?"Soubemos responder à mudança.":draw?"A mudança equilibrou o jogo.":"A mudança fez diferença e pede uma resposta tática mais rápida."}`);
+  }
+  if(ctx.motm)add(62,`⭐ ${ctx.motm.name} foi o Homem do Jogo e merece destaque no balneário.`);
+  notes.sort((a,b)=>b.priority-a.priority);
+  let focus="technical",intensity="normal",reason="Manter a qualidade com bola e preparar o próximo adversário.";
+  if(avgStamina<43){focus="recovery";intensity="light";reason="A condição final foi baixa; recuperar primeiro protege contra lesões e quebra de rendimento.";}
+  else if(avgStamina<52){focus="physical";intensity="light";reason="O desgaste final pede base física sem castigar ainda mais o plantel.";}
+  else if(m.awayGoals>=3 || awayShots>=homeShots+4 || fouls>=6){focus="defense";intensity=fouls>=6?"light":"normal";reason="Os golos/remates sofridos e a disciplina defensiva foram o ponto mais frágil.";}
+  else if(m.homeGoals===0 || (homeShots>=8 && m.homeGoals/homeShots<0.16)){focus="attack";intensity="normal";reason="Criámos ocasiões, mas a finalização não acompanhou o volume.";}
+  else if(poss<42){focus="technical";intensity="normal";reason="Melhorar passe e saída sob pressão para controlar mais o jogo.";}
+  else if(won && homeShots>=awayShots){focus="dribble";intensity="normal";reason="A equipa está confiante; desequilíbrio individual pode abrir defesas fechadas.";}
+  else if(!won && homeShots<awayShots){focus="speed";intensity="normal";reason="Mais velocidade nas transições pode criar superioridade antes do bloco fechar.";}
+  const youth=(state.players||[]).find(p=>(m.playedPlayers||[]).includes(p.id)&&p.age<=20&&Number(m.preMatchMatches?.[p.id]||0)===0);
+  const suggestedPlayer=youth||(ctx.motm&&ctx.motm.age<=23?ctx.motm:null);
+  return {
+    season:state.season,
+    round:m.competition==="cup"?(m.cupRound||state.pendingCupRound):state.round,
+    competition:m.competition||"league",
+    opponent:m.opponentName,
+    score:`${m.homeGoals}-${m.awayGoals}`,
+    matchLabel:`${state.clubName} ${m.homeGoals}-${m.awayGoals} ${m.opponentName}${ctx.penaltyText||""}`,
+    notes:notes.slice(0,3).map(n=>n.text),
+    focus,
+    focusLabel:trainingFocusLabel(focus),
+    intensity,
+    intensityLabel:{light:"leve",normal:"normal",intense:"intensa"}[intensity]||intensity,
+    reason,
+    playerId:suggestedPlayer?.id||null,
+    playerName:suggestedPlayer?.name||null,
+    used:false,
+    createdAt:Date.now()
+  };
+}
+function coachReportHtml(report){
+  if(!report)return "";
+  return `<div class="coach-report"><h4>🧠 Relatório do treinador</h4><div class="muted" style="font-size:12px">${esc(report.matchLabel||"")}</div><ul>${(report.notes||[]).map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="suggested-focus"><strong>Foco de treino sugerido:</strong> ${esc(report.focusLabel||trainingFocusLabel(report.focus))} · Intensidade ${esc(report.intensityLabel||report.intensity||"normal")}${report.playerName?` · Foco individual: ${esc(report.playerName)}`:""}<div class="muted" style="font-size:12px;margin-top:4px">${esc(report.reason||"")}</div><div class="flex" style="margin-top:10px"><button type="button" class="primary-btn" onclick="applySuggestedTrainingFocus()">Aplicar foco sugerido</button></div><div class="muted" style="font-size:12px;margin-top:7px">Só preenche as escolhas no Treino; tu confirmas antes de treinar.</div></div></div>`;
+}
+function applySuggestedTrainingFocus(){
+  const report=state?.lastCoachReport;
+  if(!report)return;
+  goToTrainingTab();
+  if($("training-focus"))$("training-focus").value=report.focus||"technical";
+  if($("training-intensity"))$("training-intensity").value=report.intensity||"normal";
+  if($("training-player"))$("training-player").value=report.playerId?String(report.playerId):"";
+  if($("trainingResult"))$("trainingResult").textContent=state.trainingDone?"Foco sugerido guardado nas escolhas para a próxima sessão de treino.":"Foco sugerido aplicado. Revê as escolhas e carrega em «Realizar treino semanal» quando estiveres pronto.";
+  renderTrainingStatus();
+  if($("training-focus"))$("training-focus").value=report.focus||"technical";
+  if($("training-intensity"))$("training-intensity").value=report.intensity||"normal";
+  if($("training-player"))$("training-player").value=report.playerId?String(report.playerId):"";
+}
+function goToStatsTab(){
+  const btn=document.querySelector("nav .nav-btn[onclick*=\"'stats'\"]");
+  showTab("stats",btn);
+}
+function ensureAchievementState(target=state){
+  if(!target)return null;
+  target.achievements=(target.achievements&&typeof target.achievements==="object")?target.achievements:{};
+  const defaults={cleanSheets:0,currentWinStreak:0,currentUnbeatenStreak:0,bestWinStreak:0,bestUnbeatenStreak:0,captainMatches:0,cupWins:0,bestComebackDeficit:0,bestMatchGoals:0,youthDebuts:0};
+  const hadStats=!!target.achievementStats;
+  target.achievementStats=Object.assign({},defaults,target.achievementStats||{});
+  const stats=target.achievementStats;
+  if(!hadStats){
+    const results=Array.isArray(target.results)?target.results:[];
+    const cupResults=Array.isArray(target.cupResults)?target.cupResults:[];
+    stats.cleanSheets=results.filter(r=>Number(r.against)===0).length+cupResults.filter(r=>Number(r.ag)===0).length;
+    let win=0,unbeaten=0,bestWin=0,bestUnbeaten=0;
+    results.forEach(r=>{
+      if(Number(r.for)>Number(r.against)){win++;unbeaten++;}
+      else if(Number(r.for)===Number(r.against)){win=0;unbeaten++;}
+      else{win=0;unbeaten=0;}
+      bestWin=Math.max(bestWin,win);bestUnbeaten=Math.max(bestUnbeaten,unbeaten);
+    });
+    stats.currentWinStreak=win;stats.currentUnbeatenStreak=unbeaten;stats.bestWinStreak=bestWin;stats.bestUnbeatenStreak=bestUnbeaten;
+    stats.cupWins=cupResults.filter(r=>/Apurado|Campeão/.test(String(r.status||""))).length;
+    const captain=(target.players||[]).find(p=>p.id===target.captainId);
+    stats.captainMatches=captain?(captain.matches||0):0;
+  }
+  Object.keys(defaults).forEach(k=>{stats[k]=Number(stats[k])||0;});
+  (target.players||[]).forEach(p=>{p.specialSeals=Array.isArray(p.specialSeals)?p.specialSeals:[];});
+  return stats;
+}
+function maxPlayerOvr(target=state){return Math.max(0,...(target.players||[]).map(p=>calcOverall(p)));}
+function maxSeasonGoals(target=state){return Math.max(0,...(target.players||[]).map(p=>p.seasonGoals||0));}
+const ACHIEVEMENTS=[
+  {id:"first_win",icon:"🏆",title:"Primeira vitória",desc:"Vence o primeiro jogo da carreira.",xp:10,budget:0,test:(ctx,t)=>Number(t.career?.wins||0)>0,progress:t=>[Math.min(1,Number(t.career?.wins||0)),1]},
+  {id:"first_clean_sheet",icon:"🧱",title:"Baliza a zero",desc:"Termina um jogo sem sofrer golos.",xp:10,budget:0,test:(ctx,t)=>ensureAchievementState(t).cleanSheets>0,progress:t=>[Math.min(1,ensureAchievementState(t).cleanSheets),1]},
+  {id:"comeback",icon:"🔥",title:"Reviravolta",desc:"Vence depois de estar a perder por 2 golos.",xp:25,budget:5000,test:(ctx,t)=>ensureAchievementState(t).bestComebackDeficit>=2,progress:t=>[Math.min(2,ensureAchievementState(t).bestComebackDeficit),2]},
+  {id:"hat_trick",icon:"🎩",title:"Hat-trick",desc:"Um jogador marca 3 golos no mesmo jogo e ganha selo especial na carta.",xp:20,budget:2500,test:(ctx,t)=>ensureAchievementState(t).bestMatchGoals>=3,progress:t=>[Math.min(3,ensureAchievementState(t).bestMatchGoals),3],sealPlayer:ctx=>ctx.hatTrickPlayer||null,sealLabel:"🎩 Hat-trick"},
+  {id:"ten_goals",icon:"🎯",title:"10 golos na época",desc:"Um jogador chega aos 10 golos na época e ganha selo especial.",xp:20,budget:5000,test:(ctx,t)=>maxSeasonGoals(t)>=10,progress:t=>[Math.min(10,maxSeasonGoals(t)),10],sealPlayer:(ctx,t)=>(t.players||[]).find(p=>(p.seasonGoals||0)>=10)||null,sealLabel:"🎯 10 golos"},
+  {id:"youth_debut",icon:"🌱",title:"Estreia jovem",desc:"Um jogador com 20 anos ou menos estreia-se pela equipa.",xp:15,budget:2500,test:(ctx,t)=>ensureAchievementState(t).youthDebuts>0,progress:t=>[Math.min(1,ensureAchievementState(t).youthDebuts),1],sealPlayer:ctx=>ctx.youthDebutPlayer||null,sealLabel:"🌱 Estreia jovem"},
+  {id:"captain_25",icon:"©",title:"Capitão de confiança",desc:"O capitão soma 25 jogos com a braçadeira.",xp:20,budget:5000,test:(ctx,t)=>ensureAchievementState(t).captainMatches>=25,progress:t=>[Math.min(25,ensureAchievementState(t).captainMatches),25],sealPlayer:(ctx,t)=>(t.players||[]).find(p=>p.id===(ensureAchievementState(t).lastActiveCaptainId||t.captainId))||null,sealLabel:"© Capitão 25"},
+  {id:"captain_50",icon:"👑",title:"Capitão lendário",desc:"O capitão soma 50 jogos com a braçadeira.",xp:40,budget:10000,test:(ctx,t)=>ensureAchievementState(t).captainMatches>=50,progress:t=>[Math.min(50,ensureAchievementState(t).captainMatches),50],sealPlayer:(ctx,t)=>(t.players||[]).find(p=>p.id===(ensureAchievementState(t).lastActiveCaptainId||t.captainId))||null,sealLabel:"👑 Capitão 50"},
+  {id:"win_streak_3",icon:"⚡",title:"Três seguidas",desc:"Vence 3 jogos consecutivos.",xp:20,budget:5000,test:(ctx,t)=>ensureAchievementState(t).bestWinStreak>=3,progress:t=>[Math.min(3,ensureAchievementState(t).bestWinStreak),3]},
+  {id:"unbeaten_5",icon:"🛡️",title:"Cinco sem perder",desc:"Fica 5 jogos consecutivos sem perder.",xp:25,budget:7500,test:(ctx,t)=>ensureAchievementState(t).bestUnbeatenStreak>=5,progress:t=>[Math.min(5,ensureAchievementState(t).bestUnbeatenStreak),5]},
+  {id:"cup_win",icon:"🏆",title:"Noite de Taça",desc:"Vence uma eliminatória da Taça de Portugal.",xp:20,budget:5000,test:(ctx,t)=>ensureAchievementState(t).cupWins>0,progress:t=>[Math.min(1,ensureAchievementState(t).cupWins),1]},
+  {id:"cup_champion",icon:"👑",title:"Campeão da Taça",desc:"Conquista a Taça de Portugal.",xp:60,budget:25000,test:(ctx,t)=>Number(t.career?.cupsWon||0)>0,progress:t=>[Math.min(1,Number(t.career?.cupsWon||0)),1]},
+  {id:"promotion",icon:"🚀",title:"Subida de divisão",desc:"Conquista a promoção para a divisão acima.",xp:50,budget:20000,test:(ctx,t)=>Number(t.career?.promotions||0)>0,progress:t=>[Math.min(1,Number(t.career?.promotions||0)),1]},
+  {id:"elite_card",icon:"💎",title:"Carta Elite",desc:"Um jogador chega a OVR 85 e ganha selo especial.",xp:25,budget:7500,test:(ctx,t)=>maxPlayerOvr(t)>=85,progress:t=>[Math.min(85,maxPlayerOvr(t)),85],sealPlayer:(ctx,t)=>(t.players||[]).find(p=>calcOverall(p)>=85)||null,sealLabel:"💎 Elite"},
+  {id:"diamond_card",icon:"💠",title:"Carta Diamante",desc:"Um jogador chega a OVR 90 e ganha selo especial.",xp:50,budget:15000,test:(ctx,t)=>maxPlayerOvr(t)>=90,progress:t=>[Math.min(90,maxPlayerOvr(t)),90],sealPlayer:(ctx,t)=>(t.players||[]).find(p=>calcOverall(p)>=90)||null,sealLabel:"💠 Diamante"}
+];
+function achievementCount(target=state){
+  ensureAchievementState(target);
+  return ACHIEVEMENTS.filter(a=>target.achievements[a.id]).length;
+}
+function addSpecialSeal(player,def){
+  if(!player||!def.sealLabel)return;
+  player.specialSeals=Array.isArray(player.specialSeals)?player.specialSeals:[];
+  if(!player.specialSeals.some(s=>s.id===def.id))player.specialSeals.push({id:def.id,label:def.sealLabel});
+}
+function checkAchievements(ctx={},target=state,opts={}){
+  if(!target)return [];
+  ensureAchievementState(target);
+  const unlocked=[];
+  let totalXP=0,totalBudget=0;
+  ACHIEVEMENTS.forEach(def=>{
+    if(target.achievements[def.id])return;
+    let earned=false;
+    try{earned=!!def.test(ctx,target);}catch(_){earned=false;}
+    if(!earned)return;
+    target.achievements[def.id]={season:target.season||1,round:target.round||1,unlockedAt:Date.now(),historical:!!opts.silent};
+    let sealPlayer=null;
+    try{sealPlayer=def.sealPlayer?def.sealPlayer(ctx,target):null;}catch(_){sealPlayer=null;}
+    addSpecialSeal(sealPlayer,def);
+    unlocked.push({...def,sealPlayerName:sealPlayer?.name||null});
+    if(!opts.silent){totalXP+=Number(def.xp||0);totalBudget+=Number(def.budget||0);}
+  });
+  if(unlocked.length && !opts.silent && target===state){
+    if(totalBudget>0)state.budget=(Number(state.budget)||0)+totalBudget;
+    const labels=unlocked.map(a=>`${a.icon} ${a.title}${a.sealPlayerName?` — selo especial para ${a.sealPlayerName}`:""}`);
+    if(ctx.match){
+      ctx.match.newAchievements=[...((ctx.match.newAchievements)||[]),...labels];
+      const line=`<span class="cm-sys">🏅 CONQUISTA DESBLOQUEADA: ${esc(labels.join(" · "))}</span>`;
+      ctx.match.log.push({html:line,cls:""});
+      appendLogEntry(line);
+    }
+    addInboxMessage({type:"info",title:"🏅 Nova conquista desbloqueada",body:`<strong>${labels.map(esc).join("<br>")}</strong><br>Recompensa: ${totalXP} XP do treinador${totalBudget?` e ${money(totalBudget)}`:""}. Vê o armário completo em Estatísticas.`});
+    if(totalXP>0)addCoachXP(totalXP);
+  }
+  return unlocked;
+}
+function syncHistoricalAchievements(target){
+  if(!target)return [];
+  ensureAchievementState(target);
+  return checkAchievements({historical:true},target,{silent:true});
+}
+function achievementsHtml(){
+  ensureAchievementState(state);
+  const unlockedCount=achievementCount(state);
+  const cards=ACHIEVEMENTS.map(def=>{
+    const unlocked=state.achievements[def.id];
+    let progress=null;
+    try{progress=def.progress?def.progress(state):null;}catch(_){progress=null;}
+    const pct=progress&&progress[1]?clamp(Math.round(progress[0]/progress[1]*100),0,100):unlocked?100:0;
+    return `<div class="achievement-card ${unlocked?"unlocked":"locked"}"><div class="achievement-icon">${unlocked?def.icon:"🔒"}</div><div class="achievement-title">${esc(def.title)}</div><div class="achievement-desc">${esc(def.desc)}</div><div class="achievement-progress"><span style="width:${pct}%"></span></div><div class="achievement-meta">${unlocked?`Desbloqueada · Época ${unlocked.season||state.season}`:progress?`Progresso: ${progress[0]}/${progress[1]}`:"Por desbloquear"} · Recompensa: ${def.xp} XP${def.budget?` + ${money(def.budget)}`:""}</div></div>`;
+  }).join("");
+  return `<h3 style="color:var(--gold);margin:18px 0 4px">🏅 Conquistas (${unlockedCount}/${ACHIEVEMENTS.length})</h3><p class="muted" style="margin:0 0 10px">Feitos da carreira com recompensas e selos especiais nas cartas. Sem packs pagos: ganha-se a jogar.</p><div class="achievement-grid">${cards}</div>`;
+}
+function finalizeMatchReportAndAchievements(m,ctx={}){
+  if(!m||m.reportFinalized)return;
+  m.reportFinalized=true;
+  ensureAchievementState(state);
+  const stats=state.achievementStats;
+  const won=!!ctx.won,draw=!!ctx.draw;
+  if(won){stats.currentWinStreak++;stats.currentUnbeatenStreak++;}
+  else if(draw){stats.currentWinStreak=0;stats.currentUnbeatenStreak++;}
+  else{stats.currentWinStreak=0;stats.currentUnbeatenStreak=0;}
+  stats.bestWinStreak=Math.max(stats.bestWinStreak,stats.currentWinStreak);
+  stats.bestUnbeatenStreak=Math.max(stats.bestUnbeatenStreak,stats.currentUnbeatenStreak);
+  if((m.awayGoals||0)===0)stats.cleanSheets++;
+  if(ctx.cupPassed)stats.cupWins++;
+  const activeCaptain=activeCaptainId(m.playedPlayers||[]);
+  if(activeCaptain && (m.playedPlayers||[]).includes(activeCaptain)){stats.captainMatches++;stats.lastActiveCaptainId=activeCaptain;}
+  const scorerEntries=Object.entries(m.scorerCounts||{}).sort((a,b)=>b[1]-a[1]);
+  const bestScorerCount=scorerEntries.length?Number(scorerEntries[0][1]):0;
+  stats.bestMatchGoals=Math.max(stats.bestMatchGoals,bestScorerCount);
+  const hatTrickPlayer=bestScorerCount>=3?state.players.find(p=>String(p.id)===String(scorerEntries[0][0]))||null:null;
+  const youthDebuts=(state.players||[]).filter(p=>(m.playedPlayers||[]).includes(p.id)&&p.age<=20&&Number(m.preMatchMatches?.[p.id]||0)===0);
+  stats.youthDebuts+=youthDebuts.length;youthDebuts.forEach(p=>addSpecialSeal(p,{id:"youth_debut",sealLabel:"🌱 Estreia jovem"}));if(hatTrickPlayer)addSpecialSeal(hatTrickPlayer,{id:"hat_trick",sealLabel:"🎩 Hat-trick"});
+  if(won)stats.bestComebackDeficit=Math.max(stats.bestComebackDeficit,Number(m.maxDeficit)||0);
+  const motm=ctx.motm||getManOfTheMatch(m);
+  if(ctx.countMotm && motm){motm.morale=clamp((motm.morale??70)+5,20,100);motm.motmCount=(motm.motmCount||0)+1;}
+  state.lastCoachReport=buildCoachReport(m,{...ctx,motm});
+  checkAchievements({...ctx,match:m,motm,hatTrickPlayer,youthDebutPlayer:youthDebuts[0]||null});
+}
+
 function renderStats(){
   let c=state.career,rank=standings().findIndex(t=>t.id==="user")+1;
   let topScorer=[...state.players].sort((a,b)=>(b.goals||0)-(a.goals||0))[0];
   let topAssist=[...state.players].sort((a,b)=>(b.assists||0)-(a.assists||0))[0];
-  $("statsPanel").innerHTML=`<div class="stats-grid"><div class="stat-box">Jogos<strong>${c.played}</strong></div><div class="stat-box">Vitórias<strong>${c.wins}</strong></div><div class="stat-box">Empates<strong>${c.draws}</strong></div><div class="stat-box">Derrotas<strong>${c.losses}</strong></div><div class="stat-box">Golos marcados<strong>${c.goalsFor}</strong></div><div class="stat-box">Golos sofridos<strong>${c.goalsAgainst}</strong></div><div class="stat-box">Melhor marcador<strong>${topScorer?`${esc(topScorer.name)} (${topScorer.goals||0})`:"—"}</strong></div><div class="stat-box">Melhor Assistente<strong>${topAssist?`${esc(topAssist.name)} (${topAssist.assists||0})`:"—"}</strong></div><div class="stat-box">Posição atual<strong>${rank}.º</strong></div></div><p class="muted" style="margin-top:12px">Época ${state.season} · Divisão ${state.division}.ª · Promoções: ${c.promotions} · Taças ganhas: ${c.cupsWon||0}</p><h3 style="color:var(--gold);margin:18px 0 8px">Resultados recentes</h3><div class="log">${state.results.slice(-8).reverse().map(r=>`<div class="cm-line">Época ${r.season} J${r.round} (${r.isHome?"C":"F"}): ${esc(state.clubName)} ${r.for}-${r.against} ${esc(r.opponent)}${r.motm?` · ⭐ ${esc(r.motm)}`:""}</div>`).join("")||'<div class="cm-line muted">Ainda não existem resultados.</div>'}</div>`;
+  $("statsPanel").innerHTML=`<div class="stats-grid"><div class="stat-box">Jogos<strong>${c.played}</strong></div><div class="stat-box">Vitórias<strong>${c.wins}</strong></div><div class="stat-box">Empates<strong>${c.draws}</strong></div><div class="stat-box">Derrotas<strong>${c.losses}</strong></div><div class="stat-box">Golos marcados<strong>${c.goalsFor}</strong></div><div class="stat-box">Golos sofridos<strong>${c.goalsAgainst}</strong></div><div class="stat-box">Melhor marcador<strong>${topScorer?`${esc(topScorer.name)} (${topScorer.goals||0})`:"—"}</strong></div><div class="stat-box">Melhor Assistente<strong>${topAssist?`${esc(topAssist.name)} (${topAssist.assists||0})`:"—"}</strong></div><div class="stat-box">Posição atual<strong>${rank}.º</strong></div></div><p class="muted" style="margin-top:12px">Época ${state.season} · Divisão ${state.division}.ª · Promoções: ${c.promotions} · Taças ganhas: ${c.cupsWon||0}</p>${achievementsHtml()}<h3 style="color:var(--gold);margin:18px 0 8px">Resultados recentes</h3><div class="log">${state.results.slice(-8).reverse().map(r=>`<div class="cm-line">Época ${r.season} J${r.round} (${r.isHome?"C":"F"}): ${esc(state.clubName)} ${r.for}-${r.against} ${esc(r.opponent)}${r.motm?` · ⭐ ${esc(r.motm)}`:""}</div>`).join("")||'<div class="cm-line muted">Ainda não existem resultados.</div>'}</div>`;
 }
 
 function renderFutsalCourt(){
@@ -3020,17 +3382,20 @@ function recalculateFutureEvents(){
   if(!state.liveMatch || state.liveMatch.finished) return;
   let m = state.liveMatch;
   let opp = state.teams.find(t=>t.id===m.opponentId);
+  let oppRating = Number(m.opponentRating || opp?.rating || 58);
   let mods = tacticMods(m);
-  let homeAdv = (teamStrength()*mods.a-(opp?.rating||58))*.018;
+  let strength = teamStrength() + (Number.isFinite(Number(m.homeStrengthBonus)) ? Number(m.homeStrengthBonus) : (m.isHome?1.5:-1));
+  let homeAdv = (strength*mods.a-oppRating)*.018;
+  let aggressionBoost=(m.aggression||state.aggression)==="high"?.012:(m.aggression||state.aggression)==="low"?-.008:0;
   m.events.slice(m.index).forEach(ev=>{
     if(!ev.half){
       ev.attack = Math.random() < clamp(.5+homeAdv,.22,.78) ? "home" : "away";
-      let quality = ev.attack === "home" ? teamStrength()*mods.a : (opp?.rating||58)/Math.max(.65, mods.d);
-      let goalProb = clamp(.055+(quality-58)*.003+(ev.attack==="home"?mods.a-1:(1-mods.d)*.4),.025,.20);
+      let quality = ev.attack === "home" ? strength*mods.a : oppRating/Math.max(.65, mods.d);
+      let goalProb = clamp(.085+(quality-58)*.0035+(ev.attack==="home"?mods.a-1:(1-mods.d)*.4)+aggressionBoost,.035,.26);
       if(ev.type==="chance" || ev.type==="shot"){
         ev.outcome = Math.random()<goalProb?"goal":Math.random()<.22?"save":Math.random()<.09?"post":"miss";
       }
-      ev.steps = buildMoveSteps(ev,m.opponentName);
+      ev.steps = buildMoveSteps(ev,m.opponentName,m.onCourtIds||state.startingLineup||[],m.opponentRoster||[]);
       ev.stepIndex = 0;
     }
   });
@@ -3195,6 +3560,8 @@ function applyFatigueTick(m){
   if(state.tactic==="1-3") drainRate+=0.55;
   if((m.aggression||state.aggression)==="high") drainRate+=0.35;
   if(state.fiveVFour) drainRate += 0.35;
+  if(m.opponentPlan?.mode==="pressure" || m.opponentPlan?.mode==="flykeeper") drainRate += 0.18;
+  if(m.opponentPlan?.mode==="lowblock") drainRate -= 0.08;
   if(m.minute >= 35 || (m.minute >= 16 && m.minute <= 20)) drainRate += 0.2;
 
   state.players.forEach(p=>{
@@ -3290,7 +3657,8 @@ function startMatch(){
   if($("live-match-view")) $("live-match-view").classList.remove("hidden");
   if($("timeout-tactics-box")) $("timeout-tactics-box").classList.add("hidden");
   let strength=teamStrength()+(isHome?1.5:-1);
-  let mods=tacticMods();
+  const opponentPlan=initialOpponentPlan(opp.name);
+  let mods=tacticMods({minute:0,opponentPlan});
   let events=[];
   for(let minute=1;minute<=40;minute++){
     if(minute===21)events.push({minute:20,half:"interval",text:"Apito para o intervalo. Faltas repostas a 0. Ajusta a tática para a 2.ª parte."});
@@ -3312,7 +3680,8 @@ function startMatch(){
   const starterNames=initialFive.map(id=>state.players.find(p=>p.id===id)?.name).filter(Boolean).join(", ");
   const initEntries=[
     {html:`<span class="cm-sys">⚽ Apito inicial (${isHome?"Casa":"Fora"}): ${esc(state.clubName)} vs ${esc(opp.name)}.</span>`,cls:""},
-    {html:`<span class="muted">📋 ${esc(state.tactic)} (${esc(state.posture)}) · 5 inicial: ${esc(starterNames||"—")}.</span>`,cls:""}
+    {html:`<span class="muted">📋 ${esc(state.tactic)} (${esc(state.posture)}) · 5 inicial: ${esc(starterNames||"—")}.</span>`,cls:""},
+    {html:`<span class="cm-sys">🧠 Plano inicial do adversário: ${esc(opponentPlanLabel(opponentPlan.mode))}. ${esc(opponentPlanHint(opponentPlan.mode))}</span>`,cls:""}
   ];
   let ratingsInit={};
   initialFive.forEach(id=>{ratingsInit[id]=6.0;});
@@ -3321,6 +3690,16 @@ function startMatch(){
     cupRound:isCup?cupInfo.round:null,
     opponentId:opp.id,
     opponentName:opp.name,
+    opponentRating:opp.rating,
+    opponentPlan,
+    homeStrengthBonus:isHome?1.5:-1,
+    userPlanKey:`${state.tactic}|${state.posture||"normal"}|${state.fiveVFour?"5x4":"normal"}`,
+    userPlanSince:0,
+    maxDeficit:0,
+    maxLead:0,
+    scorerCounts:{},
+    preMatchMatches:Object.fromEntries(state.players.map(p=>[p.id,p.matches||0])),
+    newAchievements:[],
     opponentRoster:oppRoster,
     referee,
     aggression:state.aggression||"normal",
@@ -3372,6 +3751,7 @@ function advanceMatch(){
     const line=`<span class="cm-sys">🔔 INTERVALO (20') — ${esc(ev.text)}</span>`;
     m.log.push({html:line,cls:""});
     appendLogEntry(line);
+    maybeOpponentReaction(m,20);
     updateCmTicker(`20' INTERVALO — Faltas da parte repostas (0-0)`);
     if($("timeout-tactics-box")) $("timeout-tactics-box").classList.remove("hidden");
     setMatchSpeed(0);
@@ -3391,6 +3771,7 @@ function advanceMatch(){
     return;
   }
 
+  if((ev.stepIndex||0)===0) maybeOpponentReaction(m,ev.minute);
   if(!ev.steps || !ev.steps.length || (ev.stepIndex||0)===0){
     ev.steps=buildMoveSteps(ev,m.opponentName,m.onCourtIds||[],m.opponentRoster||[]);
     ev.stepIndex=0;
@@ -3459,7 +3840,7 @@ function advanceMatch(){
       m.stats.awayShots++;
       let directGoal = Math.random() < 0.24;
       if(directGoal){
-        m.awayGoals++;
+        m.awayGoals++;trackScoreState(m);
         if(m.homeRedUntilMinute && m.minute < m.homeRedUntilMinute){
           m.homeRedUntilMinute=0;
           restorePlayerAfterExpulsion(m,"Após sofrer golo durante a inferioridade");
@@ -3523,10 +3904,10 @@ function advanceMatch(){
       m.stats.homeShots++;
       let directGoal=Math.random()<0.24;
       if(directGoal){
-        m.homeGoals++;m.stats.homeOn++;
+        m.homeGoals++;trackScoreState(m);m.stats.homeOn++;
         if(m.awayRedUntilMinute && m.minute<m.awayRedUntilMinute)m.awayRedUntilMinute=0;
         const scorer=getScorer(m);
-        if(scorer){scorer.goals=(scorer.goals||0)+1;scorer.seasonGoals=(scorer.seasonGoals||0)+1;adjustLivePlayerRating(m,scorer.id,1.1);}
+        if(scorer){scorer.goals=(scorer.goals||0)+1;scorer.seasonGoals=(scorer.seasonGoals||0)+1;recordMatchScorer(m,scorer);adjustLivePlayerRating(m,scorer.id,1.1);}
         const goalMsg=`⚽ LIVRE DIRETO (6.ª+ FALTA)! ${scorer?scorer.name:state.clubName} marca de 10 metros! [${m.homeGoals}-${m.awayGoals}]`;
         const line=`${minPrefix}<span class="cm-goal-home">${esc(goalMsg)}</span>`;
         m.log.push({html:line,cls:rowCls});appendLogEntry(line,true,rowCls);
@@ -3565,12 +3946,13 @@ function advanceMatch(){
 
   if(isLastStep && stepObj.outcome==="goal"){
     if(ev.attack==="home"){
-      m.homeGoals++;
+      m.homeGoals++;trackScoreState(m);
       const preferredShooter=state.players.find(p=>p.id===ev.shooterId && (m.onCourtIds||[]).includes(p.id) && p.injury<=0 && !(m.sentOffIds||[]).includes(p.id));
       const scorer = preferredShooter || getScorer(m);
       const assister = Math.random() < 0.75 ? getAssistPlayer(scorer.id,m) : null;
       if(scorer){
         scorer.goals = (scorer.goals || 0) + 1;scorer.seasonGoals=(scorer.seasonGoals||0)+1;
+        recordMatchScorer(m,scorer);
         ev.goalScorer = scorer.name;
         adjustLivePlayerRating(m,scorer.id,1.1);
       }
@@ -3597,7 +3979,7 @@ function advanceMatch(){
       saveGame();
       return;
     }else{
-      m.awayGoals++;
+      m.awayGoals++;trackScoreState(m);
       let penaltyCleared = false;
       if(m.homeRedUntilMinute && m.minute < m.homeRedUntilMinute){
         m.homeRedUntilMinute = 0;
@@ -3696,6 +4078,7 @@ function resolveCupForRound(roundNum,m){
 }
 
 function finishCupMatch(m){
+  if(!Number.isFinite(Number(m.avgStaminaEnd)))m.avgStaminaEnd=averagePlayedStamina(m);
   applyPossessionVisuals(null);
   if($("timeout-tactics-box"))$("timeout-tactics-box").classList.add("hidden");
   const round=m.cupRound||state.pendingCupRound;
@@ -3734,6 +4117,7 @@ function finishCupMatch(m){
     }
   });
   recoverStaminaBetweenRounds(m);
+  finalizeMatchReportAndAchievements(m,{won:passed,draw:false,cupPassed:passed,motm:getManOfTheMatch(m),countMotm:true,penaltyText});
   state.cupResults=Array.isArray(state.cupResults)?state.cupResults.filter(x=>x.round!==round):[];
   state.cupResults.push(result);
   state.pendingCupRound=null;
@@ -3754,6 +4138,7 @@ function finishLiveMatch(){
   matchSpeed=0;
   let m=state.liveMatch;
   if(!m||m.finished)return;
+  m.avgStaminaEnd=averagePlayedStamina(m);
   m.finished=true;
   state.awaitingWeekAdvance=true;
   state.fiveVFour=false;
@@ -3841,6 +4226,7 @@ function finishLiveMatch(){
     appendLogEntry(motmLine);
   }
 
+  finalizeMatchReportAndAchievements(m,{won,draw,motm});
   let finishedRoundNum=state.round;
   let scheduledCup=getCupInfoForRound(finishedRoundNum);
   state.pendingCupRound=scheduledCup?finishedRoundNum:null;
@@ -3858,7 +4244,11 @@ function finishLiveMatch(){
     motmRating,
     otherMatches,
     cupGame,
-    stats:clone(m.stats)
+    stats:clone(m.stats),
+    opponentPlan:m.opponentPlan?.mode||"balanced",
+    opponentReactions:(m.opponentPlan?.reactions||[]).length,
+    coachReport:state.lastCoachReport?clone(state.lastCoachReport):null,
+    newAchievements:[...(m.newAchievements||[])]
   });
   selectedCalendarRound=finishedRoundNum;
   state.round++;
@@ -3935,6 +4325,7 @@ function endSeason(){
   state.seasonHistory=state.seasonHistory.slice(0,20);
   state.managerReputation=clamp((state.managerReputation||1)+(rank<=2?2:rank<=6?1:rank>=11?-1:0)+(objectiveMet?1:0),1,100);
   state.reputation=state.managerReputation;
+  checkAchievements({promoted:state.division<oldDivision,rank,objectiveMet,seasonEnd:true});
   state.divisionSeasons[oldDivision]=(state.divisionSeasons[oldDivision]||0)+1;
   updateWorldAfterSeason(oldDivision);
   state.season++;
@@ -4019,6 +4410,9 @@ function renderLiveMatch(){
   }
   if(!m.finished && hf>=5){
     alertsHtml+=`<div class="${hf>=6?"alert-red":"alert-warn"}">⚠️ <strong>Faltas acumuladas (nossa equipa): ${hf}</strong> na parte — ${hf>=6?"a partir da 6.ª falta há livre direto de 10m!":"próxima falta dá livre direto de 10m!"}</div>`;
+  }
+  if(!m.finished && m.opponentPlan){
+    alertsHtml+=`<div class="opponent-plan-alert">🧠 <strong>Plano adversário:</strong> ${esc(opponentPlanLabel(m.opponentPlan.mode))} — ${esc(opponentPlanHint(m.opponentPlan.mode))}</div>`;
   }
   if($("match-alerts")) $("match-alerts").innerHTML=alertsHtml;
 
