@@ -1,4 +1,4 @@
-RETRO FUTSAL MANAGER — V1.39
+RETRO FUTSAL MANAGER — V1.40
 
 Ficheiros da versão PWA. Para publicar no GitHub/Vercel, coloca TODOS estes ficheiros na raiz do repositório, substituindo os ficheiros com o mesmo nome:
 - index.html
@@ -7,28 +7,29 @@ Ficheiros da versão PWA. Para publicar no GitHub/Vercel, coloca TODOS estes fic
 - retro-futsal-icon-192.png
 - retro-futsal-icon-512.png
 
-O site deve servir por HTTPS para permitir a instalação PWA. Depois do commit, aguarda que o Vercel termine o deployment. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.39.
+O site deve servir por HTTPS para permitir a instalação PWA. Depois do commit, aguarda que o Vercel termine o deployment. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.40.
 
-NOVIDADES V1.39
-- O adversário tem um plano inicial visível no relatório pré-jogo e no arranque da partida.
-- Durante o jogo, o treinador adversário reage ao resultado e ao teu plano: sobe a pressão, baixa o bloco, fecha em contra-ataque, fixa marcação ao pivot ou mete guarda-redes avançado (5x4) nos minutos finais.
-- Cada reação é anunciada no comentário e no alerta “Plano adversário”, com uma dica simples para responderes com tática, postura, substituições ou desconto de tempo.
-- Novo relatório do treinador pós-jogo, na Liga e na Taça: 3 notas sobre eficácia, defesa, posse, faltas, condição física, reação adversária e Homem do Jogo.
-- O relatório sugere foco e intensidade de treino (e, quando faz sentido, um jogador para foco individual). O botão “Aplicar foco sugerido” só preenche as escolhas no separador Treino; o treino só acontece quando confirmares.
-- Novo armário de conquistas em Estatísticas: 15 feitos da carreira, com progresso, recompensas em XP do treinador/orçamento e selos especiais nas cartas.
-- Conquistas incluem primeira vitória, baliza a zero, reviravolta, hat-trick, 10 golos na época, estreia jovem, capitão com 25/50 jogos, sequências, Taça, subida e cartas Elite/Diamante. Sem packs pagos.
-- Selos especiais de hat-trick e estreia jovem são atribuídos ao jogador sempre que o feito acontece, mesmo depois de a conquista principal já estar desbloqueada.
-- Correção de consistência: mudar tática/postura/5x4 durante o jogo já não reduz artificialmente a probabilidade futura de golo; o recálculo passa a usar a mesma base do arranque, a força real do adversário da Taça e a vantagem de jogar em casa/fora.
+NOVIDADES V1.40
+- Nova área “Vida do clube” no separador Clube, logo abaixo do objetivo da direção.
+- Academia de jovens: no início de cada época escolhes 1 de 3 jovens de 16–18 anos, em posições diferentes, com carta/avatar, OVR, ponto forte, ponto a melhorar e uma pista de potencial sem revelar o valor exato.
+- Pelo menos um dos três jovens tem potencial Nacional ou superior. A promoção é gratuita.
+- O capitão fica mentor do jovem escolhido: selo “🌱 Academia” na carta, pequeno bónus de evolução/moral no treino até aos 21 anos e novo mentor se o anterior sair do plantel.
+- Se o plantel já tiver 18 jogadores, é preciso vender ou negociar uma saída antes de promover o jovem.
+- Confiança da direção e confiança dos adeptos, com barras 0–100, último movimento e motivo.
+- A confiança reage a resultado, margem, força do adversário, reviravoltas, baliza a zero, hat-tricks, estreia de jovens, sequências, ritmo face ao objetivo, Taça e balanço da época.
+- Confiança alta pode libertar bónus únicos por época ao cruzar 75/90. Confiança a cair abaixo de 35 mexe ligeiramente com a moral uma vez por época. Não há despedimento.
+- Manchetes da jornada no resumo pós-jogo, no Clube e no correio: reviravoltas, goleadas, hat-tricks, estreia jovem, séries, pressão, Taça, academia e balanço da época.
+- No fecho da época há balanço de confiança; na nova época a confiança aproxima-se do ponto neutro, o objetivo renova-se e chega uma nova fornada da academia.
 
 COMPATIBILIDADE
-- As carreiras guardadas da V1.38 continuam a abrir.
-- Ao abrir uma carreira antiga, conquistas já merecidas pelo histórico são reconhecidas silenciosamente, sem recompensa duplicada.
-- Antes de testar a sério, exporta uma cópia da carreira atual assim que ela abrir na V1.39.
+- As carreiras guardadas da V1.39 continuam a abrir.
+- Ao abrir uma carreira antiga, a confiança começa neutra (55/55) e fica logo disponível a escolha da academia da época atual.
+- Antes de testar a sério, exporta uma cópia da carreira atual assim que ela abrir na V1.40.
 
 TESTE RÁPIDO
-1. Abre uma carreira antiga e confirma que o plantel, orçamento, época e jornada estão iguais.
-2. Vê o armário em Estatísticas e o contador de conquistas no Clube.
-3. Prepara um jogo e confirma o plano inicial provável no relatório do adversário.
-4. Durante o jogo, procura o alerta “Plano adversário” e as mensagens “REAÇÃO DO ADVERSÁRIO”.
-5. No fim, lê o relatório do treinador e carrega em “Aplicar foco sugerido”.
-6. No Treino, confirma que foco/intensidade foram preenchidos e só depois realiza a sessão.
+1. Abre a carreira atual e confirma plantel, orçamento, época e jornada.
+2. No Clube, vê “Vida do clube”: confiança da direção/adeptos, academia e manchetes.
+3. Escolhe 1 dos 3 jovens e confirma o selo “🌱 Academia” e o mentor.
+4. Joga uma partida e vê a manchete e os movimentos de confiança no resumo pós-jogo.
+5. Confirma a mesma manchete no Clube e no correio.
+6. Se chegares ao fim da época, fecha-a e confirma nova fornada da academia e objetivo renovado.
