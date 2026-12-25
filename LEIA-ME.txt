@@ -1,4 +1,4 @@
-RETRO FUTSAL MANAGER — V1.40
+RETRO FUTSAL MANAGER — V1.41
 
 Ficheiros da versão PWA. Para publicar no GitHub/Vercel, coloca TODOS estes ficheiros na raiz do repositório, substituindo os ficheiros com o mesmo nome:
 - index.html
@@ -7,29 +7,31 @@ Ficheiros da versão PWA. Para publicar no GitHub/Vercel, coloca TODOS estes fic
 - retro-futsal-icon-192.png
 - retro-futsal-icon-512.png
 
-O site deve servir por HTTPS para permitir a instalação PWA. Depois do commit, aguarda que o Vercel termine o deployment. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.40.
+O site deve servir por HTTPS para permitir a instalação PWA. Depois do commit, aguarda que o Vercel termine o deployment. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.41.
 
-NOVIDADES V1.40
-- Nova área “Vida do clube” no separador Clube, logo abaixo do objetivo da direção.
-- Academia de jovens: no início de cada época escolhes 1 de 3 jovens de 16–18 anos, em posições diferentes, com carta/avatar, OVR, ponto forte, ponto a melhorar e uma pista de potencial sem revelar o valor exato.
-- Pelo menos um dos três jovens tem potencial Nacional ou superior. A promoção é gratuita.
-- O capitão fica mentor do jovem escolhido: selo “🌱 Academia” na carta, pequeno bónus de evolução/moral no treino até aos 21 anos e novo mentor se o anterior sair do plantel.
-- Se o plantel já tiver 18 jogadores, é preciso vender ou negociar uma saída antes de promover o jovem.
-- Confiança da direção e confiança dos adeptos, com barras 0–100, último movimento e motivo.
-- A confiança reage a resultado, margem, força do adversário, reviravoltas, baliza a zero, hat-tricks, estreia de jovens, sequências, ritmo face ao objetivo, Taça e balanço da época.
-- Confiança alta pode libertar bónus únicos por época ao cruzar 75/90. Confiança a cair abaixo de 35 mexe ligeiramente com a moral uma vez por época. Não há despedimento.
-- Manchetes da jornada no resumo pós-jogo, no Clube e no correio: reviravoltas, goleadas, hat-tricks, estreia jovem, séries, pressão, Taça, academia e balanço da época.
-- No fecho da época há balanço de confiança; na nova época a confiança aproxima-se do ponto neutro, o objetivo renova-se e chega uma nova fornada da academia.
+NOVIDADES V1.41 — CAMPO
+- Bolas paradas ensaiadas: escolhe a jogada principal na preparação do jogo, no Plantel ou no desconto/intervalo.
+  - 🚩 Canto curto + remate do ala.
+  - 🎯 Livre lateral para o pivot rodar.
+  - ↗️ Cruzamento ao segundo poste.
+- Cada jogada tem nível 0–3. Treina “Bolas paradas ensaiadas” no separador Treino para subir o nível da jogada escolhida.
+- Durante o jogo, algumas ocasiões nascem da jogada ensaiada e o comentário diz isso. Se repetires a mesma jogada muitas vezes, o adversário adapta-se e o efeito cai; varia no desconto ou ao intervalo.
+- Funções por jogador no 5 inicial e na ficha de cada atleta: GR lançador/muralha, fixo construtor/marcador, ala desequilibrador/corredor, pivot de referência/móvel ou equilibrado.
+- A função rende mais quando combina com os atributos fortes do jogador e influencia força da equipa, quem remata e quem assiste.
+- Quartetos com química: o quarteto de campo ganha química ao jogar junto, mais nas vitórias. Guarda o quarteto atual no Plantel e volta a usá-lo com um toque.
+- Timeout com instruções: um desconto por parte. No desconto ou ao intervalo escolhe Acalmar, Pressionar, Segurar bola ou Atacar o pivot; o efeito dura cerca de 6 minutos.
+- Relatório do treinador passa a falar de bolas paradas e da química do quarteto, e pode sugerir treino de bolas paradas.
+- Duas conquistas novas: “Jogada ensaiada” e “Quarteto entrosado”.
 
 COMPATIBILIDADE
-- As carreiras guardadas da V1.39 continuam a abrir.
-- Ao abrir uma carreira antiga, a confiança começa neutra (55/55) e fica logo disponível a escolha da academia da época atual.
-- Antes de testar a sério, exporta uma cópia da carreira atual assim que ela abrir na V1.40.
+- As carreiras guardadas da V1.40 continuam a abrir.
+- Ao abrir uma carreira antiga, os jogadores recebem função automática pelos atributos, as bolas paradas começam no nível 0 e a química dos quartetos começa a contar a partir daí.
+- Antes de testar a sério, exporta uma cópia da carreira atual assim que ela abrir na V1.41.
 
 TESTE RÁPIDO
 1. Abre a carreira atual e confirma plantel, orçamento, época e jornada.
-2. No Clube, vê “Vida do clube”: confiança da direção/adeptos, academia e manchetes.
-3. Escolhe 1 dos 3 jovens e confirma o selo “🌱 Academia” e o mentor.
-4. Joga uma partida e vê a manchete e os movimentos de confiança no resumo pós-jogo.
-5. Confirma a mesma manchete no Clube e no correio.
-6. Se chegares ao fim da época, fecha-a e confirma nova fornada da academia e objetivo renovado.
+2. No Plantel, vê a área “Campo”: escolhe a bola parada, ajusta funções do 5 inicial e guarda o quarteto atual.
+3. No Treino, escolhe “Bolas paradas ensaiadas” e confirma o progresso/nível da jogada.
+4. Na preparação do jogo, confirma a bola parada e a química do quarteto.
+5. Joga uma partida: repara no alerta de campo, nas ocasiões de bola parada e usa o desconto para dar uma instrução.
+6. No resumo pós-jogo, confirma golos/usos de bola parada, química do quarteto e o relatório do treinador.
