@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#10223d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Retro Futsal Manager">
 <link rel="manifest" href="retro-futsal-manifest.json"><link rel="apple-touch-icon" href="retro-futsal-icon-192.png">
-<title>Retro Futsal Manager · V1.41</title>
+<title>Retro Futsal Manager · V1.41.1</title>
 <style>
 :root{
   --bg:#07101c;
@@ -302,7 +302,7 @@ table{width:100%;border-collapse:collapse;min-width:640px}th{background:#071320;
 
 /* V1.34 — pequenos ajustes de alinhamento e legibilidade */
 .brand-hero{display:flex;flex-direction:column;align-items:center;text-align:center}
-.brand-hero .family-logo{display:block;margin-left:auto!important;margin-right:auto!important;object-position:center center;transform:translateX(3px)}
+.brand-hero .family-logo{display:block;width:min(100%,360px);height:auto;margin-left:auto!important;margin-right:auto!important;object-position:center center;transform:none}
 #season-end-action .panel{margin-top:8px}
 .auto-sub-setting{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
@@ -426,7 +426,7 @@ nav .nav-btn.active{background:linear-gradient(135deg,var(--club1),color-mix(in 
 .achievement-progress span{display:block;height:100%;background:linear-gradient(90deg,var(--club1),var(--accent));border-radius:999px}
 .new-achievements{margin-top:12px;border:1px solid #f9a8d488;background:linear-gradient(135deg,#db277722,#7c3aed18);border-radius:16px;padding:12px 14px}
 
-/* V1.41 — campo: bolas paradas, funções, quartetos e timeout */
+/* V1.41.1 — campo: bolas paradas, funções, quartetos e timeout */
 .field-panel{background:linear-gradient(135deg,#052e1655,#ffffff08);border:1px solid #4ade8066;border-radius:16px;padding:13px;margin-bottom:12px}
 .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
 @media(max-width:760px){.field-grid{grid-template-columns:1fr}}
@@ -479,7 +479,7 @@ nav .nav-btn.active{background:linear-gradient(135deg,var(--club1),color-mix(in 
  </nav>
  <main class="container">
   <section id="dashboard" class="panel">
-   <div class="panel-title">Base de Gestão do Clube <span class="pill" id="division-label">3.ª Divisão</span><span class="pill">V1.41 · Campo · Bolas paradas · Quartetos</span></div>
+   <div class="panel-title">Base de Gestão do Clube <span class="pill" id="division-label">3.ª Divisão</span><span class="pill">V1.41.1 · Campo · Bolas paradas · Quartetos</span></div>
    <div class="stats-grid">
     <div class="stat-box">Clube<strong id="dash-club">—</strong></div>
     <div class="stat-box">Treinador<strong id="dash-coach">—</strong></div>
@@ -2647,7 +2647,7 @@ function playerPositionLabel(p){
 function tacticalSlotPosition(slot,index){let role=typeof slot==="object"&&slot?slot.role:null;let label=String(role||slot||"").toUpperCase();if(label.includes("GR")||label.includes("GUARDA"))return "GR";if(label.includes("FIX"))return "FIX";if(label.includes("PIV"))return "PIV";if(label.includes("ALA"))return "ALA";return index===0?"GR":"ALA";}
 
 
-/* ================= V1.41 — campo ================= */
+/* ================= V1.41.1 — campo ================= */
 function setSetPieceRoutine(value){
   ensureFieldState(state);
   if(!SET_PIECE_ROUTINES[value])return;
