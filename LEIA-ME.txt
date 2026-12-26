@@ -1,4 +1,4 @@
-RETRO FUTSAL MANAGER — V1.42 — PESSOAS
+RETRO FUTSAL MANAGER — V1.42.1 — CLUBE ORGANIZADO
 
 Ficheiros da versão PWA. Para publicar no GitHub/Vercel, coloca TODOS estes ficheiros na raiz do repositório, substituindo os ficheiros com o mesmo nome:
 - index.html
@@ -7,53 +7,55 @@ Ficheiros da versão PWA. Para publicar no GitHub/Vercel, coloca TODOS estes fic
 - retro-futsal-icon-192.png
 - retro-futsal-icon-512.png
 
-O site deve servir por HTTPS para permitir a instalação PWA. Depois do commit, aguarda que o Vercel termine o deployment. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.42.
+O site deve servir por HTTPS para permitir a instalação PWA. Depois do commit, aguarda que o Vercel termine o deployment. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.42.1.
 
-NOVIDADES V1.42 — PESSOAS, MEMÓRIA E RIVALIDADE
-- Traços de personalidade nas cartas, academia, mercado/olheiros e ficha do jogador: Líder, Frio, Trabalhador, Explosivo, Estrela, Promessa tímida, Resiliente e Competitivo. Efeitos pequenos em treino, moral, pressão e disciplina.
-- Nova área “Pessoas do clube” no separador Clube.
-- Eventos com escolha fora de campo: balneário, imprensa, adeptos, direção, jovem a pedir minutos, veterano e jogador insatisfeito. Aparecem com frequência controlada depois dos jogos, não bloqueiam a época e guardam histórico.
-- Promessas de minutos/oportunidade são lembradas no jogo seguinte.
-- Staff simples, sem salários nem contratos complexos:
-  - Treinador adjunto nível 0–3: treino mais eficaz e bolas paradas mais rápidas no nível 3.
-  - Fisioterapeuta nível 0–3: melhor recuperação e menor risco de lesão/recaída.
-  - Olheiro-chefe: reaproveita o sistema de olheiros já existente.
-- Instalações simples nível 0–3, melhoráveis com orçamento:
-  - Academia: jovens mais preparados e evolução ligeiramente melhor.
-  - Ginásio/recuperação: mais recuperação e menor risco de recaída.
-  - Pavilhão: bilheteira simples nos jogos em casa, maior em derbies.
-- Lesões com história: tipo, gravidade, estimativa de jogos fora e plano de recuperação — cautela, normal ou forçar regresso com risco claro de recaída.
-- Adversários com identidade persistente: treinador rival, jogador-chave, estilo, histórico de confrontos e nível de rivalidade.
-- Derbies com rivalidade 30+/100 pesam um pouco mais na confiança e aparecem no relatório pré-jogo, comentário inicial, manchetes e relatório do treinador.
-- Museu e recordes em Estatísticas: troféus/subidas, maior vitória registada, melhor época registada, melhor marcador/assistências/jogos do plantel, lendas, rivalidades e momentos especiais.
-- Mercado mais vivo sem duplicar economia:
-  - Propostas tendem a visar jogadores em destaque e mostram o traço/postura do atleta.
-  - Contraproposta pode ser aceite, gerar uma proposta melhorada uma vez ou ser recusada.
-  - Nas compras, botão “Negociar” oferece -10%; o vendedor pode aceitar, contrapropor ou recusar.
-- Comentário/manchetes contextuais ligados a traços, rivalidade, academia, confiança e recordes.
-- Seis conquistas novas: Mão no balneário, Líder de balneário, Equipa técnica, Casa a crescer, Regresso forte e Derby é nosso.
-- Preparação para partilhar:
-  - Guia “Como jogar” de 60 segundos na primeira abertura e sempre disponível.
-  - Botão Partilhar/instalar com texto para a tropa e instruções Android/iPhone.
-  - Botão Feedback com versão e contexto da carreira prontos a copiar.
+O QUE MUDA
+1. EQUIPA TÉCNICA UNIFICADA
+- As antigas competências do treinador e o staff do clube deixaram de ser dois sistemas duplicados.
+- Há agora uma só Equipa Técnica em Clube → Treinador, com cinco cargos, cada um com uma única progressão de nível 0–5:
+  - Treinador adjunto
+  - Preparador físico / fisioterapeuta
+  - Motivador
+  - Olheiro-chefe (o departamento base começa no nível 1)
+  - Gestor financeiro
+- Cada nível seguinte pode ser pago de duas maneiras: 1 ponto de treinador OU orçamento.
+- Preços em orçamento para os níveis 1–5: 25.000 € / 45.000 € / 75.000 € / 120.000 € / 180.000 €.
+- Os efeitos de treino, bolas paradas, recuperação, lesões/recaídas, moral, observação/negociação e finanças leem apenas o nível unificado. Não há bónus escondidos a somar dos dois sistemas antigos.
+- As instalações (Academia, Ginásio/recuperação e Pavilhão) continuam separadas em Clube → Pessoas, com os preços anteriores.
 
-COMPATIBILIDADE
-- As carreiras guardadas da V1.41.2 e anteriores continuam a abrir.
-- Jogadores antigos recebem traço determinístico; lesões existentes recebem tipo/gravidade/plano.
-- Rivalidades e museu são migrados apenas a partir de resultados, Taça, épocas e conquistas já registados. Não são inventados recordes sem prova no save.
-- Staff e instalações começam no nível base, exceto o olheiro-chefe, que mantém o nível de olheiros já existente.
-- Antes de testar a sério, exporta uma cópia da carreira atual assim que ela abrir na V1.42.
-- O escudo centrado e os ícones instalados da V1.41.2 foram mantidos.
+2. CLUBE POR SUBMENUS
+- O separador Clube já não é um scroll gigante. Tem uma barra fixa de fácil acesso:
+  Resumo · Pessoas · Academia · Correio · Treinador
+- Resumo: dados do clube, alertas importantes, próximo compromisso, objetivo, confiança, manchetes e ferramentas.
+- Pessoas: eventos de balneário, resumo/link da Equipa Técnica, instalações, departamento médico e rivalidade principal.
+- Academia: escolha 1 de 3 jovens e estado da escolha da época.
+- Correio: mensagens, propostas e relatórios.
+- Treinador: perfil, nível/XP/pontos, Equipa Técnica completa e guardar/exportar/trocar carreira.
+- Os submenus mostram avisos quando há evento pendente, lesões, escolha da academia, correio por ler ou pontos de treinador disponíveis.
+- Só a área escolhida fica visível; a escolha é lembrada durante a sessão.
 
-TESTE RÁPIDO
-1. Abre a carreira atual e confirma plantel, orçamento, época, jornada e o guia inicial.
-2. No Plantel, abre uma carta e confirma o traço de personalidade.
-3. No Clube, vê “Pessoas do clube”: staff, instalações, departamento médico e rivalidade principal.
-4. Joga uma partida e confirma comentário inicial de memória/rivalidade, relatório do treinador e possível evento de balneário.
-5. Se aparecer evento, escolhe uma resposta e confirma moral/confiança/orçamento/XP.
-6. Em Estatísticas, vê Museu e recordes, lendas, rivalidades e momentos especiais.
-7. No Mercado, usa “Negociar” num jogador e confirma aceitar/contraproposta/recusa.
-8. Usa Partilhar/instalar e Feedback para confirmar o texto pronto a enviar à tropa.
+3. O QUE FICA IGUAL
+- O Feedback continua exatamente como estava: escrever, copiar e colar no grupo. Só o texto da versão foi atualizado.
+- Escudo centrado e ícones instalados mantidos.
+- Sem salários, contratos complexos, agentes, empréstimos ou packs pagos.
+- A V1.43 — Mundo não faz parte desta versão.
 
-FORA DESTA VERSÃO
-- Supertaça/Europa, modo Família completo, álbum completo, editor do clube, desafios, liga partilhada, empréstimos, agentes, salários e contratos complexos ficam para versões seguintes.
+MIGRAÇÃO DAS CARREIRAS
+- Carreiras da V1.42 e anteriores continuam a abrir.
+- Em cada cargo duplicado, o nível unificado fica pelo menos no nível mais alto que já tinhas num dos sistemas antigos.
+- Se tinhas investido nos dois sistemas no mesmo cargo, o investimento duplicado é convertido e devolvido em pontos de treinador, uma única vez.
+  Exemplo: adjunto 1 nas competências + adjunto 1 no staff passa a adjunto 1/5 e devolve 1 ponto. O mesmo acontece com preparador físico/fisioterapeuta.
+  No olheiro, o departamento base nível 1 não conta como investimento; olheiro-chefe 2 com competência Olheiro 0 passa a 2/5 sem devolução.
+- Nível/XP do treinador e orçamento são preservados, exceto a devolução explícita de pontos acima.
+- Reabrir, guardar ou importar a carreira migrada não volta a devolver pontos.
+- Antes de testar a sério, exporta uma cópia da carreira assim que ela abrir na V1.42.1, em Clube → Treinador → Exportar carreira.
+
+TESTE RÁPIDO NO TELEMÓVEL
+1. Abre a carreira atual e confirma clube, orçamento, época, jornada e a mensagem de migração no Correio.
+2. No Clube, confirma que abre no Resumo e que os cinco submenus estão visíveis sem scroll gigante.
+3. Vai a Clube → Treinador e confirma os cinco cargos da Equipa Técnica, níveis migrados e pontos devolvidos.
+4. Confirma os dois botões de melhoria: 1 ponto ou orçamento. Não precisas de gastar se não quiseres.
+5. Vai a Pessoas, Academia e Correio pelos submenus e confirma eventos/lesões, jovens e mensagens.
+6. Joga uma partida e confirma que relatório, evento e alertas continuam a aparecer no sítio certo.
+7. Em Olheiros, confirma o nível do olheiro-chefe e os botões de melhoria por ponto/orçamento.
+8. Confirma Feedback e Partilhar/instalar com texto V1.42.1.

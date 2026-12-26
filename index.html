@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#10223d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Retro Futsal Manager">
 <link rel="manifest" href="retro-futsal-manifest.json"><link rel="apple-touch-icon" href="retro-futsal-icon-192.png">
-<title>Retro Futsal Manager · V1.42 — Pessoas</title>
+<title>Retro Futsal Manager · V1.42.1 — Clube organizado</title>
 <style>
 :root{
   --bg:#07101c;
@@ -459,6 +459,16 @@ nav .nav-btn.active{background:linear-gradient(135deg,var(--club1),color-mix(in 
 .help-steps{display:grid;gap:9px;margin:12px 0}.help-step{background:#ffffff0b;border:1px solid #ffffff1f;border-radius:12px;padding:10px 12px;line-height:1.45}
 .feedback-box{width:100%;min-height:110px;box-sizing:border-box;border-radius:10px;padding:10px}
 @media(max-width:640px){.event-choices{grid-template-columns:1fr}.people-grid{grid-template-columns:1fr}.people-actions button{min-width:100%}}
+
+/* V1.42.1 — Clube por submenus + Equipa Técnica unificada */
+.club-subnav{position:sticky;top:54px;z-index:14;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px;margin:0 0 12px;background:#081426f2;border:1px solid #315987;border-radius:14px;box-shadow:0 8px 20px #0007;backdrop-filter:blur(7px)}
+.club-subnav button{position:relative;min-height:48px;padding:7px 4px;border-radius:10px;background:#18365d;color:#dceaff;border:1px solid #355d8c;font-weight:900;font-size:12px;line-height:1.15;overflow-wrap:anywhere}
+.club-subnav button.active{background:#d8eaff;color:#08213e;border-color:#fff;box-shadow:0 0 0 2px #ffd16655}
+.club-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;margin-left:3px;border-radius:999px;background:#f59e0b;color:#111827;font-size:11px;font-weight:900;vertical-align:middle}
+.club-badge.hidden{display:none!important}
+.club-section{min-width:0}.club-alerts{display:grid;gap:8px;margin:12px 0}.club-alert{width:100%;text-align:left;background:linear-gradient(135deg,#f59e0b26,#ffffff08);color:#fff;border:1px solid #fbbf2466;border-radius:13px;padding:11px 12px;font-weight:800}.club-alert small{display:block;color:#dbeafe;font-weight:600;margin-top:2px}.club-ok{background:#ffffff08;border:1px solid #ffffff1f;border-radius:13px;padding:10px 12px;color:#cbd5e1;font-size:12px}
+.technical-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;margin-top:10px}.technical-card{background:#ffffff0b;border:1px solid #ffffff20;border-radius:14px;padding:12px;min-width:0}.technical-card h4{margin:0 0 5px;color:#fff;font-size:14px}.technical-level{font-size:21px;font-weight:900;color:var(--gold)}.technical-pips{letter-spacing:2px;color:#ffd166;font-size:13px;margin:3px 0}.technical-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.technical-actions button{min-height:46px;padding:7px 5px;font-size:12px}
+@media(max-width:640px){.club-subnav{top:49px;gap:4px;padding:6px}.club-subnav button{font-size:11px;padding:6px 2px}.technical-grid{grid-template-columns:1fr}.technical-actions button{min-width:0}}
 </style>
 </head>
 <body>
@@ -498,39 +508,55 @@ nav .nav-btn.active{background:linear-gradient(135deg,var(--club1),color-mix(in 
  </nav>
  <main class="container">
   <section id="dashboard" class="panel">
-   <div class="panel-title">Base de Gestão do Clube <span class="pill" id="division-label">3.ª Divisão</span><span class="pill">V1.42 · Pessoas · Rivalidades · Museu</span></div>
-   <div class="stats-grid">
-    <div class="stat-box">Clube<strong id="dash-club">—</strong></div>
-    <div class="stat-box">Treinador<strong id="dash-coach">—</strong></div>
-    <div class="stat-box">Orçamento<strong id="dash-budget">—</strong></div>
-    <div class="stat-box">Época / Jornada<strong id="dash-season">—</strong></div>
-    <div class="stat-box">Classificação<strong id="dash-position">—</strong></div>
-    <div class="stat-box">Força do plantel<strong id="dash-strength">—</strong></div>
-   </div>
-   <div id="club-objective-box" style="margin-top:14px"></div><div id="people-host"></div>
-   <div class="panel" style="margin-top:14px;background:#0b182c">
-    <div class="panel-title">Próximo compromisso <span class="pill" id="dash-cup-pill">Taça: em prova</span></div>
-    <div id="next-match"></div>
-    <div class="flex" style="margin-top:10px">
-     <button type="button" class="primary-btn" id="club-next-action" onclick="openPreMatch()">Preparar jogo →</button>
-     <button type="button" class="secondary-btn" onclick="goToCalendarTab()">🗓️ Ver calendário</button>
-    </div>
+   <div class="panel-title">Base de Gestão do Clube <span class="pill" id="division-label">3.ª Divisão</span><span class="pill">V1.42.1 · Clube organizado</span></div>
+   <div class="club-subnav" role="tablist" aria-label="Áreas do Clube">
+    <button type="button" role="tab" data-club-nav="summary" onclick="showClubSection('summary',this)">🏠<br>Resumo <span class="club-badge hidden" id="club-badge-summary"></span></button>
+    <button type="button" role="tab" data-club-nav="people" onclick="showClubSection('people',this)">🧑‍🤝‍🧑<br>Pessoas <span class="club-badge hidden" id="club-badge-people"></span></button>
+    <button type="button" role="tab" data-club-nav="academy" onclick="showClubSection('academy',this)">🌱<br>Academia <span class="club-badge hidden" id="club-badge-academy"></span></button>
+    <button type="button" role="tab" data-club-nav="inbox" onclick="showClubSection('inbox',this)">📩<br>Correio <span class="club-badge hidden" id="club-badge-inbox"></span></button>
+    <button type="button" role="tab" data-club-nav="coach" onclick="showClubSection('coach',this)">👔<br>Treinador <span class="club-badge hidden" id="club-badge-coach"></span></button>
    </div>
 
-   <div class="panel" style="margin-top:14px;background:#0b182c">
-    <div class="panel-title">
-     <span>📩 Correio do Clube <span class="pill" id="inbox-unread-badge">0 por ler</span></span>
-     <div class="flex">
-      <button type="button" class="secondary-btn" style="min-height:34px;padding:5px 10px;font-size:12px" onclick="markAllInboxRead()">✓ Marcar tudo lido</button>
-      <button type="button" class="secondary-btn" style="min-height:34px;padding:5px 10px;font-size:12px" onclick="clearReadInbox()">🧹 Limpar lidas</button>
+   <div class="club-section" data-club-section="summary">
+    <div class="stats-grid">
+     <div class="stat-box">Clube<strong id="dash-club">—</strong></div>
+     <div class="stat-box">Treinador<strong id="dash-coach">—</strong></div>
+     <div class="stat-box">Orçamento<strong id="dash-budget">—</strong></div>
+     <div class="stat-box">Época / Jornada<strong id="dash-season">—</strong></div>
+     <div class="stat-box">Classificação<strong id="dash-position">—</strong></div>
+     <div class="stat-box">Força do plantel<strong id="dash-strength">—</strong></div>
+    </div>
+    <div id="club-alerts" class="club-alerts"></div>
+    <div class="panel" style="margin-top:14px;background:#0b182c">
+     <div class="panel-title">Próximo compromisso <span class="pill" id="dash-cup-pill">Taça: em prova</span></div>
+     <div id="next-match"></div>
+     <div class="flex" style="margin-top:10px">
+      <button type="button" class="primary-btn" id="club-next-action" onclick="openPreMatch()">Preparar jogo →</button>
+      <button type="button" class="secondary-btn" onclick="goToCalendarTab()">🗓️ Ver calendário</button>
      </div>
     </div>
-    <div id="inbox-list" class="inbox-list"></div>
+    <div id="club-objective-box" style="margin-top:14px"></div>
+    <div class="panel" style="margin-top:14px;background:#0b182c"><div class="panel-title">Ferramentas do clube</div><div class="flex"><button type="button" class="secondary-btn" id="club-tool-market">💰 Mercado</button><button type="button" class="secondary-btn" id="club-tool-scouts">🔎 Olheiros</button><button type="button" class="secondary-btn" id="club-tool-league">🏆 Liga</button><button type="button" class="secondary-btn" onclick="openHelpGuide()">❓ Como jogar</button><button type="button" class="secondary-btn" onclick="shareGame()">📲 Partilhar</button><button type="button" class="secondary-btn" onclick="openFeedbackBox()">💬 Feedback</button></div></div>
    </div>
 
-   <div class="panel" style="margin-top:14px;background:#0b182c"><div class="panel-title">Ferramentas do clube</div><div class="flex"><button type="button" class="secondary-btn" onclick="showTab('market',document.querySelector('[onclick*=\"market\"]'))">💰 Mercado</button><button type="button" class="secondary-btn" onclick="showTab('scouts',document.querySelector('[onclick*=\"scouts\"]'))">🔎 Olheiros</button><button type="button" class="secondary-btn" onclick="showTab('league',document.querySelector('[onclick*=\"league\"]'))">🏆 Liga</button><button type="button" class="secondary-btn" onclick="openHelpGuide()">❓ Como jogar</button><button type="button" class="secondary-btn" onclick="shareGame()">📲 Partilhar</button><button type="button" class="secondary-btn" onclick="openFeedbackBox()">💬 Feedback</button></div></div>
-   <div id="club-coach-host"></div>
-   <div class="flex"><button type="button" class="secondary-btn" onclick="saveGame(true)">💾 Guardar carreira</button><button type="button" class="secondary-btn" onclick="exportCareer()">⬇️ Exportar carreira</button><button type="button" class="secondary-btn" onclick="initGameFlow()">📂 Trocar de carreira</button></div>
+   <div class="club-section hidden" data-club-section="people"><div id="people-host"></div></div>
+   <div class="club-section hidden" data-club-section="academy"><div id="club-academy-host"></div><div class="panel" style="margin-top:14px;background:#0b182c"><div class="panel-title">🏫 Instalações da academia</div><p class="muted" style="font-size:12px;line-height:1.45">A escolha de jovens fica aqui. Melhorar a instalação Academia continua em <strong>Clube → Pessoas</strong>, junto das restantes instalações.</p><button type="button" class="secondary-btn" onclick="showClubSection('people')">Ver instalações →</button></div></div>
+   <div class="club-section hidden" data-club-section="inbox">
+    <div class="panel" style="background:#0b182c">
+     <div class="panel-title">
+      <span>📩 Correio do Clube <span class="pill" id="inbox-unread-badge">0 por ler</span></span>
+      <div class="flex">
+       <button type="button" class="secondary-btn" style="min-height:44px;padding:7px 10px;font-size:12px" onclick="markAllInboxRead()">✓ Marcar tudo lido</button>
+       <button type="button" class="secondary-btn" style="min-height:44px;padding:7px 10px;font-size:12px" onclick="clearReadInbox()">🧹 Limpar lidas</button>
+      </div>
+     </div>
+     <div id="inbox-list" class="inbox-list"></div>
+    </div>
+   </div>
+   <div class="club-section hidden" data-club-section="coach">
+    <div id="club-coach-host"></div>
+    <div class="panel" style="margin-top:14px;background:#0b182c"><div class="panel-title">💾 Carreira</div><div class="flex"><button type="button" class="secondary-btn" onclick="saveGame(true)">💾 Guardar carreira</button><button type="button" class="secondary-btn" onclick="exportCareer()">⬇️ Exportar carreira</button><button type="button" class="secondary-btn" onclick="initGameFlow()">📂 Trocar de carreira</button></div><p class="muted" style="font-size:12px;margin-top:9px">Exporta uma cópia de vez em quando. A carreira fica guardada neste telemóvel/browser.</p></div>
+   </div>
   </section>
 
   <section id="squad" class="panel hidden">
@@ -739,7 +765,7 @@ nav .nav-btn.active{background:linear-gradient(135deg,var(--club1),color-mix(in 
    <div class="panel-title">🔎 Departamento de observação</div>
    <p class="muted">Os jogadores do teu plantel mostram sempre o seu potencial real. Aqui podes acompanhar os atletas enviados para observação, descobrir potencial real, pontos fortes/fracos e contratar.</p>
    <div class="flex" style="margin:10px 0">
-    <button type="button" class="primary-btn" onclick="hireScout()">＋ Melhorar equipa de olheiros</button>
+    <button type="button" class="secondary-btn" id="scout-upgrade-point" onclick="upgradeTechnicalTeam('scout','point')">⭐ Usar 1 ponto</button><button type="button" class="primary-btn" id="scout-upgrade-budget" onclick="upgradeTechnicalTeam('scout','budget')">＋ Melhorar olheiro-chefe</button>
     <button type="button" class="secondary-btn" onclick="refreshScoutBatch()">🔄 Nova fornada (2.500 €)</button>
     <span id="scout-level" class="pill"></span>
    </div>
@@ -867,6 +893,147 @@ const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const pick=arr=>arr[rand(0,arr.length-1)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>{try{return new Intl.NumberFormat("pt-PT",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n||0)}catch{return (n||0)+" €"}};
+
+/* V1.42.1 — Equipa Técnica unificada (uma só progressão por cargo) */
+const TECHNICAL_TEAM_COSTS=[25000,45000,75000,120000,180000];
+const TECHNICAL_TEAM_DEFS={
+ assistant:{icon:"🧠",label:"Treinador adjunto",desc:"Treino mais eficaz (+6% por nível). No nível 3+, as bolas paradas ensaiadas progridem mais depressa."},
+ physio:{icon:"🩺",label:"Preparador físico / fisioterapeuta",desc:"Melhor recuperação entre jogos, menor risco de lesão e de recaída."},
+ motivator:{icon:"🔥",label:"Motivador",desc:"Ajuda a moral do plantel depois dos jogos (+1 por nível nos momentos de balneário)."},
+ scout:{icon:"🔎",label:"Olheiro-chefe",desc:"Departamento base nível 1. Relatórios mais precisos; potencial real revelado no nível 3+ e melhor negociação."},
+ finance:{icon:"💶",label:"Gestor financeiro",desc:"+4% por nível em vendas concluídas e prémios/recompensas financeiras."}
+};
+let clubSection="summary";
+function defaultTechnicalTeam(){return {levels:{assistant:0,physio:0,motivator:0,scout:1,finance:0}};}
+function syncTechnicalTeamMirrors(s){
+ if(!s?.technicalTeam?.levels)return;
+ const l=s.technicalTeam.levels;
+ s.coachPerks={fitness:l.physio,motivator:l.motivator,attack:l.assistant,assistant:l.assistant,scouting:l.scout,finance:l.finance};
+ s.scoutLevel=clamp(l.scout,1,3);
+ if(s.people&&typeof s.people==="object"){
+   s.people.staff=Object.assign({},s.people.staff||{});
+   s.people.staff.assistant=Math.min(3,l.assistant);
+   s.people.staff.physio=Math.min(3,l.physio);
+ }
+}
+function ensureTechnicalTeam(s=state){
+ if(!s)return null;
+ const ids=Object.keys(TECHNICAL_TEAM_DEFS);
+ if(s.technicalTeam&&s.technicalTeam.levels&&typeof s.technicalTeam.levels==="object"){
+   ids.forEach(id=>{s.technicalTeam.levels[id]=clamp(Math.round(Number(s.technicalTeam.levels[id])||0),0,5);});
+   s.technicalTeam.levels.scout=Math.max(1,s.technicalTeam.levels.scout);
+   s.technicalTeamMigrationV421=true;
+   syncTechnicalTeamMirrors(s);
+   return s.technicalTeam;
+ }
+ const perks=s.coachPerks||{};
+ const oldStaff=(s.people&&s.people.staff)||{};
+ const perk={
+   assistant:clamp(Math.max(Number(perks.assistant)||0,Number(perks.attack)||0),0,5),
+   physio:clamp(Number(perks.fitness)||0,0,5),
+   motivator:clamp(Number(perks.motivator)||0,0,5),
+   scout:clamp(Number(perks.scouting)||0,0,5),
+   finance:clamp(Number(perks.finance)||0,0,5)
+ };
+ const staff={
+   assistant:clamp(Number(oldStaff.assistant)||0,0,3),
+   physio:clamp(Number(oldStaff.physio)||0,0,3),
+   scout:clamp(Number(s.scoutLevel)||1,1,3)
+ };
+ const levels={
+   assistant:Math.min(5,Math.max(perk.assistant,staff.assistant)),
+   physio:Math.min(5,Math.max(perk.physio,staff.physio)),
+   motivator:perk.motivator,
+   scout:Math.min(5,Math.max(perk.scout,staff.scout,1)),
+   finance:perk.finance
+ };
+ let refundPoints=0;
+ if(!s.technicalTeamMigrationV421){
+   // Investimento duplicado no mesmo cargo volta como pontos de treinador.
+   refundPoints+=Math.max(0,perk.assistant+staff.assistant-levels.assistant);
+   refundPoints+=Math.max(0,perk.physio+staff.physio-levels.physio);
+   refundPoints+=Math.max(0,perk.scout+(staff.scout-1)-(levels.scout-1));
+   s.coachPoints=(Number(s.coachPoints)||0)+refundPoints;
+ }
+ s.technicalTeam={levels,migrationRefundPoints:refundPoints};
+ s.technicalTeamMigrationV421=true;
+ syncTechnicalTeamMirrors(s);
+ if(Array.isArray(s.inbox)&&!s.technicalTeamMigrationNoticeV421){
+   s.technicalTeamMigrationNoticeV421=true;
+   s.inbox.unshift({id:Date.now()+"_technical_team_v421",type:"info",title:"🧠 Equipa Técnica unificada",body:`As competências do treinador e o staff do clube passaram a ser <strong>uma só Equipa Técnica</strong> em <strong>Clube → Treinador</strong>. Cada cargo sobe com <strong>1 ponto de treinador ou orçamento</strong>, sem bónus duplicados.${refundPoints?`<br>Investimento duplicado convertido: <strong>+${refundPoints} ponto(s) de treinador</strong> devolvido(s).`:""}`,read:false,metaLabel:`Época ${s.season||1} · J${Math.min(s.round||1,TOTAL_LEAGUE_ROUNDS)}`,offer:null});
+   s.inbox=s.inbox.slice(0,45);
+ }
+ return s.technicalTeam;
+}
+function technicalLevel(id,s=state){if(!s)return id==="scout"?1:0;ensureTechnicalTeam(s);return clamp(Number(s.technicalTeam.levels[id])||0,0,5);}
+function technicalNextCost(id,s=state){const lvl=technicalLevel(id,s);return lvl>=5?null:TECHNICAL_TEAM_COSTS[lvl];}
+function financeBonusMultiplier(s=state){return 1+technicalLevel("finance",s)*0.04;}
+function upgradeTechnicalTeam(id,payment="budget"){
+ if(!state||!TECHNICAL_TEAM_DEFS[id])return false;
+ ensureTechnicalTeam(state);
+ const def=TECHNICAL_TEAM_DEFS[id],lvl=technicalLevel(id),next=lvl+1,cost=technicalNextCost(id);
+ if(lvl>=5){alert(`${def.label} já está no nível máximo (5/5).`);return false;}
+ if(payment==="point"){
+   if((Number(state.coachPoints)||0)<=0){alert("Não tens pontos de treinador disponíveis.");return false;}
+   state.coachPoints--;
+ }else{
+   if((Number(state.budget)||0)<cost){alert(`Precisas de ${money(cost)} para melhorar ${def.label} para o nível ${next}.`);return false;}
+   if(!confirm(`Melhorar ${def.label} para o nível ${next} por ${money(cost)}? Sem salários nem contratos: é um investimento único.`))return false;
+   state.budget-=cost;
+ }
+ state.technicalTeam.levels[id]=next;
+ syncTechnicalTeamMirrors(state);
+ const paidText=payment==="point"?"1 ponto de treinador":money(cost);
+ addHeadline(`${def.icon} ${def.label} reforçado`,`O ${state.clubName} subiu ${def.label} para o nível ${next}/5 usando ${paidText}.`,"positive","Clube");
+ addInboxMessage({type:"info",title:`${def.icon} Equipa Técnica: ${def.label}`,body:`Nível <strong>${next}/5</strong> · pago com <strong>${esc(paidText)}</strong>.<br>${esc(def.desc)}`});
+ checkAchievements({staffUpgrade:id,technicalUpgrade:id});
+ saveGame();renderAll();renderScouts();
+ return true;
+}
+function technicalTeamCardsHtml(){
+ ensureTechnicalTeam(state);
+ return `<div class="technical-grid">${Object.entries(TECHNICAL_TEAM_DEFS).map(([id,def])=>{
+   const lvl=technicalLevel(id),cost=technicalNextCost(id),pips="●".repeat(lvl)+"○".repeat(5-lvl);
+   return `<div class="technical-card"><h4>${def.icon} ${esc(def.label)}</h4><div class="technical-level">Nível ${lvl}/5</div><div class="technical-pips" aria-hidden="true">${pips}</div><div class="muted" style="font-size:12px;line-height:1.4">${esc(def.desc)}</div>${lvl>=5?`<div class="people-actions"><button type="button" class="secondary-btn" disabled>Nível máximo</button></div>`:`<div class="muted" style="font-size:11px;margin-top:8px">Próximo nível: <strong>1 ponto</strong> ou <strong>${money(cost)}</strong></div><div class="technical-actions"><button type="button" class="secondary-btn" ${(Number(state.coachPoints)||0)<=0?"disabled":""} onclick="upgradeTechnicalTeam('${id}','point')">⭐ Usar 1 ponto</button><button type="button" class="primary-btn" ${(Number(state.budget)||0)<cost?"disabled":""} onclick="upgradeTechnicalTeam('${id}','budget')">💶 ${money(cost)}</button></div>`}</div>`;
+ }).join("")}</div>`;
+}
+function clubAlertCounts(){
+ if(!state)return {summary:0,people:0,academy:0,inbox:0,coach:0};
+ ensurePeopleState(state);ensureClubLifeState(state);
+ const people=(state.people.pendingEvent?1:0)+(state.players||[]).filter(p=>p.injury>0).length;
+ const academy=state.academy&&state.academy.chosenSeason!==state.season&&(state.academy.candidates||[]).length?1:0;
+ const inbox=(state.inbox||[]).filter(m=>!m.read).length;
+ const coach=Math.max(0,Number(state.coachPoints)||0);
+ return {summary:people+academy+inbox+coach,people,academy,inbox,coach};
+}
+function renderClubBadgesAndAlerts(){
+ if(!state)return;
+ const counts=clubAlertCounts();
+ Object.entries(counts).forEach(([id,count])=>{const el=$("club-badge-"+id);if(el){el.textContent=count>99?"99+":String(count);el.classList.toggle("hidden",count<=0);}});
+ const host=$("club-alerts");if(!host)return;
+ const alerts=[];
+ if(state.people?.pendingEvent)alerts.push({section:"people",title:"🧑‍🤝‍🧑 Decisão de balneário pendente",detail:state.people.pendingEvent.title});
+ const injured=(state.players||[]).filter(p=>p.injury>0);
+ if(injured.length)alerts.push({section:"people",title:`🩹 ${injured.length} jogador(es) lesionado(s)`,detail:injured.map(p=>p.name).join(", ")});
+ if(counts.academy)alerts.push({section:"academy",title:"🌱 Escolha da academia por fazer",detail:"Escolhe 1 de 3 jovens para o plantel."});
+ if(counts.inbox)alerts.push({section:"inbox",title:`📩 ${counts.inbox} mensagem(ns) por ler`,detail:"Propostas, relatórios e notícias do clube."});
+ if(counts.coach)alerts.push({section:"coach",title:`⭐ ${counts.coach} ponto(s) de treinador disponível(is)`,detail:"Usa na Equipa Técnica ou guarda para um nível mais caro."});
+ host.innerHTML=alerts.length?alerts.map(a=>`<button type="button" class="club-alert" onclick="showClubSection('${a.section}')">${esc(a.title)}<small>${esc(a.detail)} →</small></button>`).join(""):`<div class="club-ok">✅ Sem alertas importantes neste momento.</div>`;
+}
+function showClubSection(id,btn=null){
+ const valid=["summary","people","academy","inbox","coach"];
+ clubSection=valid.includes(id)?id:"summary";
+ document.querySelectorAll("[data-club-section]").forEach(el=>el.classList.toggle("hidden",el.dataset.clubSection!==clubSection));
+ document.querySelectorAll("[data-club-nav]").forEach(el=>{const active=el.dataset.clubNav===clubSection;el.classList.toggle("active",active);el.setAttribute("aria-selected",active?"true":"false");});
+ renderClubBadgesAndAlerts();
+ if(btn){const dash=$("dashboard");if(dash&&!dash.classList.contains("hidden"))dash.scrollIntoView({block:"start",behavior:"smooth"});}
+}
+function goToClubSection(id){
+ const nav=document.querySelector("nav .nav-btn[onclick*=\"'dashboard'\"]");
+ showTab("dashboard",nav);
+ showClubSection(id);
+ const dash=$("dashboard");if(dash)dash.scrollIntoView({block:"start",behavior:"smooth"});
+}
 function safeParse(s,fallback){try{return s?JSON.parse(s):fallback}catch{return fallback}}
 function getProfiles(){try{return safeParse(localStorage.getItem(PROFILE_KEY),[])}catch{return []}}
 function key(name){return PREFIX+name}
@@ -925,16 +1092,10 @@ function createPlayer(id,pos){
 }
 function freshState(club,coach,c1,c2){
   return{
-    version:8.1,isConfigured:true,clubName:club,coachName:coach,color1:c1,color2:c2,
+    version:8.2,isConfigured:true,clubName:club,coachName:coach,color1:c1,color2:c2,
     budget:180000,season:1,division:3,round:1,coachLevel:1,coachXP:0,coachNextXP:100,coachPoints:0,
-    coachPerks:{
-      fitness:0,
-      motivator:0,
-      attack:0,
-      scouting:0,
-      finance:0,
-      assistant:0
-    },
+    coachPerks:{fitness:0,motivator:0,attack:0,assistant:0,scouting:1,finance:0},
+    technicalTeam:defaultTechnicalTeam(),technicalTeamMigrationV421:true,technicalTeamMigrationNoticeV421:true,
     reputation:1,
     captainId:null,viceCaptainId:null,seasonAwards:[],confidence:{board:55,fans:55,lastBoardDelta:0,lastFansDelta:0,lastReason:"Início de carreira",lossStreak:0,history:[]},academy:{season:0,candidates:[],chosenId:null,chosenSeason:0,history:[]},headlines:[],setPieces:defaultSetPieces(),quartets:[],achievements:{},achievementStats:{cleanSheets:0,currentWinStreak:0,currentUnbeatenStreak:0,bestWinStreak:0,bestUnbeatenStreak:0,captainMatches:0,cupWins:0,bestComebackDeficit:0,bestMatchGoals:0,youthDebuts:0,setPieceGoals:0,bestQuartetChemistry:0,peopleEvents:0,injuryComebacks:0,derbyWins:0,recordMoments:0},lastCoachReport:null,tactic:"3-1",posture:"normal",fiveVFour:false,startingLineup:[],
     players:[],teams:[],fixtures:[],cupFixtures:{},cupEliminated:false,cupWinner:false,cupResults:[],
@@ -1027,21 +1188,21 @@ window.addInboxMessage=addInboxMessage;
 function markInboxRead(msgId){
   if(!state||!Array.isArray(state.inbox)) return;
   let m=state.inbox.find(x=>x.id===msgId);
-  if(m){m.read=true;saveGame();renderInbox();}
+  if(m){m.read=true;saveGame();renderInbox();renderClubBadgesAndAlerts();}
 }
 
 function markAllInboxRead(){
   if(!state||!Array.isArray(state.inbox)) return;
   state.inbox.forEach(m=>{m.read=true;});
   saveGame();
-  renderInbox();
+  renderInbox();renderClubBadgesAndAlerts();
 }
 
 function clearReadInbox(){
   if(!state||!Array.isArray(state.inbox)) return;
   state.inbox=state.inbox.filter(m=>!m.read || (m.offer && m.offer.status==="pending"));
   saveGame();
-  renderInbox();
+  renderInbox();renderClubBadgesAndAlerts();
 }
 
 function isTransferWindowOpen(){
@@ -1111,7 +1272,7 @@ function finalizePlayerSale(playerId,buyer,amount,labelText){
     addInboxMessage({type:"info",title:`🤝 Acordo fechado por ${p.name}`,body:`Foi alcançado um acordo com o ${esc(buyer)} por ${esc(p.name)}. O jogador continuará no ${esc(state.clubName)} até à próxima janela de transferências autorizada.`});
     saveGame();renderAll();return true;
   }
-  let finBonus=1+((state.coachPerks?.finance||0)*0.03);
+  let finBonus=financeBonusMultiplier(state);
   let netGain=Math.round(amount*finBonus);
   state.budget+=netGain;
   state.players.splice(idx,1);
@@ -1136,7 +1297,7 @@ function processPendingTransfers(){
       const idx=state.players.findIndex(p=>p.id===deal.playerId);
       if(idx<0)return;
       if(state.players.length<=6){state.players[idx].pendingTransferOut=false;addInboxMessage({type:"info",title:"Transferência cancelada",body:`A saída de ${esc(state.players[idx].name)} foi cancelada para manter o mínimo de seis jogadores no plantel.`});return;}
-      const p=state.players[idx],finBonus=1+((state.coachPerks?.finance||0)*0.03),netGain=Math.round((deal.amount||0)*finBonus);
+      const p=state.players[idx],finBonus=financeBonusMultiplier(state),netGain=Math.round((deal.amount||0)*finBonus);
       state.budget+=netGain;state.players.splice(idx,1);
       state.startingLineup=(state.startingLineup||[]).filter(id=>id!==p.id);
       addInboxMessage({type:"info",title:`✅ Transferência concluída: ${p.name}`,body:`${esc(p.name)} rumou ao ${esc(deal.buyer||"novo clube")}. Entraram <strong>${money(netGain)}</strong> no orçamento.`});
@@ -1326,89 +1487,28 @@ function addCoachXP(amount){
 }
 
 function buyCoachPerk(perk){
-  if(state.coachPoints <= 0){
-    alert("Não tens pontos disponíveis.");
-    return;
-  }
-  if(state.coachPerks[perk] >= 5){
-    alert("Especialização já atingiu o nível máximo.");
-    return;
-  }
-  const targetPerk=perk==="attack"?"assistant":perk;
-  state.coachPerks[targetPerk]=(state.coachPerks[targetPerk]||0)+1;
-  if(targetPerk==="assistant") state.coachPerks.attack=state.coachPerks[targetPerk];
-  state.coachPoints--;
-  saveGame();
-  renderCoachPanel();
-  renderDashboard();
+ const map={fitness:"physio",physio:"physio",motivator:"motivator",attack:"assistant",assistant:"assistant",scouting:"scout",scout:"scout",finance:"finance"};
+ return upgradeTechnicalTeam(map[perk]||perk,"point");
 }
-
 function renderCoachPanel(){
-  let existing = document.getElementById("coach-perks-panel");
-  if(existing) existing.remove();
-
-  let html = `
-<div id="coach-perks-panel" class="panel">
-<div class="panel-title">
-👔 Treinador <span class="pill">Nível ${state.coachLevel} · ${esc(getCoachTitle(state.coachLevel))}</span>
-</div>
-
-<p>
-Título: <strong>${esc(getCoachTitle(state.coachLevel))}</strong><br>
-Nível: <strong>${state.coachLevel}</strong><br>
-XP: ${state.coachXP}/${state.coachNextXP}<br>
-Pontos disponíveis: <strong>${state.coachPoints}</strong>
-</p>
-
-<div class="stats-grid">
-
-<div class="stat-box">
-Preparador Físico
-<strong>${state.coachPerks.fitness}/5</strong>
-<button type="button" class="primary-btn" style="margin-top:8px;width:100%" ${state.coachPoints<=0?"disabled":""} onclick="buyCoachPerk('fitness')">
-Melhorar
-</button>
-</div>
-
-<div class="stat-box">
-Motivador
-<strong>${state.coachPerks.motivator}/5</strong>
-<button type="button" class="primary-btn" style="margin-top:8px;width:100%" ${state.coachPoints<=0?"disabled":""} onclick="buyCoachPerk('motivator')">
-Melhorar
-</button>
-</div>
-
-<div class="stat-box">
-Treinador Adjunto
-<strong>${state.coachPerks.assistant||state.coachPerks.attack||0}/5</strong>
-<div class="muted" style="font-size:10px;margin-top:4px">Aumenta a probabilidade de evolução em todos os treinos (+5% por nível).</div>
-<button type="button" class="primary-btn" style="margin-top:8px;width:100%" ${state.coachPoints<=0||((state.coachPerks.assistant||state.coachPerks.attack||0)>=5)?"disabled":""} onclick="buyCoachPerk('assistant')">
-Melhorar
-</button>
-</div>
-
-<div class="stat-box">
-Olheiro
-<strong>${state.coachPerks.scouting}/5</strong>
-<button type="button" class="primary-btn" style="margin-top:8px;width:100%" ${state.coachPoints<=0?"disabled":""} onclick="buyCoachPerk('scouting')">
-Melhorar
-</button>
-</div>
-
-<div class="stat-box">
-Gestor Financeiro
-<strong>${state.coachPerks.finance}/5</strong>
-<button type="button" class="primary-btn" style="margin-top:8px;width:100%" ${state.coachPoints<=0?"disabled":""} onclick="buyCoachPerk('finance')">
-Melhorar
-</button>
-</div>
-
-</div>
-</div>
-`;
-
-  let host=$("club-coach-host") || $("statsPanel");
-  if(host) host.insertAdjacentHTML("beforeend", html);
+ let host=$("club-coach-host") || $("statsPanel");
+ if(!host||!state)return;
+ ensureTechnicalTeam(state);
+ host.innerHTML=`
+ <div id="coach-perks-panel" class="panel" style="background:#0b182c">
+  <div class="panel-title">👔 Treinador <span class="pill">Nível ${state.coachLevel} · ${esc(getCoachTitle(state.coachLevel))}</span></div>
+  <div class="stats-grid">
+   <div class="stat-box">Título<strong style="font-size:16px">${esc(getCoachTitle(state.coachLevel))}</strong></div>
+   <div class="stat-box">Nível<strong>${state.coachLevel}</strong></div>
+   <div class="stat-box">XP<strong>${state.coachXP}/${state.coachNextXP}</strong></div>
+   <div class="stat-box">Pontos disponíveis<strong>${state.coachPoints}</strong></div>
+   <div class="stat-box">Orçamento<strong style="font-size:16px">${money(state.budget)}</strong></div>
+  </div>
+  <div class="panel-title" style="margin-top:16px">🧠 Equipa Técnica <span class="pill">1 ponto ou orçamento</span></div>
+  <p class="muted" style="font-size:12px;line-height:1.45">Uma só progressão por cargo, sem duplicações. Cada nível seguinte custa <strong>1 ponto de treinador</strong> ou o valor indicado. Sem salários nem contratos complexos.</p>
+  ${technicalTeamCardsHtml()}
+  ${(state.seasonHistory||[]).length?`<div class="panel-title" style="margin-top:16px">📚 Histórico de carreira</div>${state.seasonHistory.slice(0,6).map(h=>`<div class="muted" style="font-size:12px;padding:5px 0;border-top:1px solid #ffffff18">Época ${h.season} · ${h.division}.ª Div. · ${h.rank}.º lugar ${h.promoted?"· Subida":h.relegated?"· Descida":""}</div>`).join("")}`:""}
+ </div>`;
 }
 
 function getCupInfoForRound(round=state.round){
@@ -1956,7 +2056,7 @@ function opponentReportHtml(opp,isCup=false){
 function exportCareer(){
   if(!state||!currentProfile){alert("Abre uma carreira antes de exportar.");return;}
   saveGame();
-  const payload={app:"Retro Futsal Manager",version:"1.42",exportedAt:new Date().toISOString(),profile:currentProfile,state};
+  const payload={app:"Retro Futsal Manager",version:"1.42.1",exportedAt:new Date().toISOString(),profile:currentProfile,state};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   const a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
@@ -2364,7 +2464,7 @@ function createCareer(){
     addInboxMessage({
       type:"info",
       title:`🏟️ Bem-vindo ao ${club}`,
-      body:`A direção confiou-te o comando técnico na 3.ª Divisão. O FC Porto SAD é um projeto especial que procura subir de divisão. Usa o <strong>Plantel</strong> para gerir transferíveis, o <strong>Mercado</strong> para pesquisar reforços e os <strong>Olheiros</strong> para analisar potenciais. No Clube tens já a <strong>Academia</strong>: escolhe 1 de 3 jovens para começar a construir o futuro.`
+      body:`A direção confiou-te o comando técnico na 3.ª Divisão. O FC Porto SAD é um projeto especial que procura subir de divisão. Usa o <strong>Plantel</strong> para gerir transferíveis, o <strong>Mercado</strong> para pesquisar reforços e os <strong>Olheiros</strong> para analisar potenciais. Em <strong>Clube → Academia</strong>, escolhe 1 de 3 jovens para começar a construir o futuro.`
     });
     if(!profiles.includes(currentProfile)){
       profiles.push(currentProfile);
@@ -2381,7 +2481,7 @@ function createCareer(){
 }
 
 function normalizeState(s){
-  s.version=8.1;
+  s.version=8.2;
   s.awaitingWeekAdvance=!!s.awaitingWeekAdvance;
   s.directionObjective=s.directionObjective||{title:"Evitar a descida",detail:"Terminar a época fora dos dois últimos lugares.",type:"survival"};
   s.division=s.division||3;
@@ -2425,7 +2525,7 @@ function normalizeState(s){
     p.potentialTier=t.id;p.potentialCap=t.cap;p.potential=t.cap;p.value=valueOf(p);
     return p;
   });
-  s.nextId=Math.max(s.nextId||1,...s.players.map(p=>p.id+1));ensureAchievementState(s);ensureClubLifeState(s);ensureFieldState(s);ensurePeopleState(s);ensureMemoryState(s);syncHistoricalAchievements(s);
+  s.nextId=Math.max(s.nextId||1,...s.players.map(p=>p.id+1));ensureAchievementState(s);ensureClubLifeState(s);ensureFieldState(s);ensurePeopleState(s);ensureMemoryState(s);ensureTechnicalTeam(s);syncHistoricalAchievements(s);
   s.startingLineup=Array.isArray(s.startingLineup)?s.startingLineup:[];
   const leagueFormatChanged=!(Array.isArray(s.teams)&&s.teams.length===11&&Array.isArray(s.fixtures)&&s.fixtures.length===TOTAL_LEAGUE_ROUNDS);
   s.teams=(s.teams&&s.teams.length>=11)?s.teams.slice(0,11):newTeams(s);
@@ -2446,7 +2546,7 @@ function normalizeState(s){
   s.trainingDone=!!s.trainingDone;
   s.userStats=s.userStats||{j:0,v:0,e:0,d:0,gm:0,gs:0,pts:0};
   s.career=s.career||{played:0,wins:0,draws:0,losses:0,goalsFor:0,goalsAgainst:0,promotions:0,cupsWon:0};
-  s.scoutLevel=s.scoutLevel||1;
+  ensureTechnicalTeam(s);
   s.scoutCandidates=Array.isArray(s.scoutCandidates)?s.scoutCandidates:[];s.scoutCandidates.forEach(p=>{p.trait=validTrait(p);p.injury=p.injury||0;p.injuryDetail=p.injuryDetail||null;});(s.academy?.candidates||[]).forEach(p=>{p.trait=validTrait(p);p.injury=p.injury||0;p.injuryDetail=p.injuryDetail||null;});
   s.pendingTransfers=Array.isArray(s.pendingTransfers)?s.pendingTransfers:[];
   s.pendingCupRound=s.pendingCupRound||null;
@@ -2836,10 +2936,12 @@ function renderDashboard(){
   renderInbox();
   renderPeoplePanel();
   renderCoachPanel();
+  const academyHost=$("club-academy-host");if(academyHost)academyHost.innerHTML=academyHtml();
   let objectiveBox=$("club-objective-box");
-  if(objectiveBox){let ob=state.directionObjective||{title:"Manter o clube competitivo",detail:"Cumprir as expectativas da direção."};let hist=(state.seasonHistory||[]).slice(0,4);objectiveBox.innerHTML=`<div class="club-objective"><strong>🎯 Objetivo da direção — Época ${state.season}</strong><div style="font-size:15px;color:var(--gold);font-weight:bold;margin-top:4px">${esc(ob.title)}</div><div class="muted" style="font-size:12px">${esc(ob.detail)}</div><div class="muted" style="font-size:12px;margin-top:8px">⭐ Reputação do treinador: ${state.managerReputation||state.reputation||1}/100</div><div style="font-size:12px;margin-top:8px">🏅 Conquistas: <strong>${achievementCount()}/${ACHIEVEMENTS.length}</strong> <button type="button" class="secondary-btn" style="margin-left:8px;padding:5px 9px;min-height:30px" onclick="goToStatsTab()">Ver armário</button></div>${hist.length?`<div style="font-size:12px;margin-top:8px"><strong>Histórico de carreira</strong>${hist.map(h=>`<div class="muted">Época ${h.season} · ${h.division}.ª Div. · ${h.rank}.º lugar ${h.promoted?"· Subida":h.relegated?"· Descida":""}</div>`).join("")}</div>`:""}${clubLifeHtml()}</div>`;document.querySelectorAll("[data-academy-avatar]").forEach(cv=>{let cand=(state.academy?.candidates||[])[Number(cv.dataset.academyAvatar)];if(cand)drawAvatar(cv,cand);});}
+  if(objectiveBox){let ob=state.directionObjective||{title:"Manter o clube competitivo",detail:"Cumprir as expectativas da direção."};let hist=(state.seasonHistory||[]).slice(0,4);objectiveBox.innerHTML=`<div class="club-objective"><strong>🎯 Objetivo da direção — Época ${state.season}</strong><div style="font-size:15px;color:var(--gold);font-weight:bold;margin-top:4px">${esc(ob.title)}</div><div class="muted" style="font-size:12px">${esc(ob.detail)}</div><div class="muted" style="font-size:12px;margin-top:8px">⭐ Reputação do treinador: ${state.managerReputation||state.reputation||1}/100</div><div style="font-size:12px;margin-top:8px">🏅 Conquistas: <strong>${achievementCount()}/${ACHIEVEMENTS.length}</strong> <button type="button" class="secondary-btn" style="margin-left:8px;padding:5px 9px;min-height:30px" onclick="goToStatsTab()">Ver armário</button></div>${clubLifeHtml(false,1)}</div>`;document.querySelectorAll("[data-academy-avatar]").forEach(cv=>{let cand=(state.academy?.candidates||[])[Number(cv.dataset.academyAvatar)];if(cand)drawAvatar(cv,cand);});}
   const bindTool=(id,tab)=>{let b=$(id);if(b)b.onclick=()=>{let nav=document.querySelector(`nav .nav-btn[onclick*="'${tab}'"]`);showTab(tab,nav);};};
   bindTool("club-tool-market","market");bindTool("club-tool-scouts","scouts");bindTool("club-tool-league","league");
+  showClubSection(clubSection);
 }
 
 function renderSquad(){
@@ -2971,7 +3073,7 @@ function training(type,intensity="normal",individualId=""){
     let cap=potential.cap;
     let ageFactor=p.age<=18?.72:p.age<=21?.62:p.age<=25?.42:p.age<=29?.20:.06;
     let tierFactor={"Amador":0.78,"Regional":0.90,"Nacional":1,"Continental":1.10,"Classe Mundial":1.18}[potential.id]||1;
-    let perk=(state.coachPerks?.assistant||state.coachPerks?.attack||0)*0.05+staffLevel("assistant")*0.02+facilityLevel("academy")*(p.age<=21?0.015:0.005);
+    let perk=technicalLevel("assistant")*0.06+facilityLevel("academy")*(p.age<=21?0.015:0.005);
     let targeted=String(p.id)===String(individualId);
     let mentorBonus=(p.academyGraduate&&p.age<=21&&state.players.some(x=>x.id===p.mentorId))?1.12:1;
     let chance=(ageFactor+perk)*tierFactor*(p.coachBonus||1)*intensityFactor*mentorBonus*traitTrainingMultiplier(p,type,intensity);
@@ -2986,7 +3088,7 @@ function training(type,intensity="normal",individualId=""){
       if(increments>0 && p[focusStat]<cap){let oldVal=p[focusStat];p[focusStat]=Math.min(cap,p[focusStat]+increments);if(p[focusStat]>oldVal)gains.push({name:p.name,pos:p.pos,stat:statName,oldVal,newVal:p[focusStat]});}
     }
     const traitMorale=traitTrainingMorale(p,type,intensity),traitStamina=traitTrainingStamina(p,type);
-    if(type==="recovery"){p.morale=clamp(p.morale+5+traitMorale,20,100);p.stamina=clamp(p.stamina+extraRecovery+traitStamina+staffLevel("physio")*2+facilityLevel("gym")*2,15,100);}
+    if(type==="recovery"){p.morale=clamp(p.morale+5+traitMorale,20,100);p.stamina=clamp(p.stamina+extraRecovery+traitStamina+technicalLevel("physio")*2+facilityLevel("gym")*2,15,100);}
     else {p.morale=clamp(p.morale+(intensity==="intense"?0:2)+traitMorale,20,100);p.stamina=clamp(p.stamina-fatigue+extraRecovery+traitStamina,15,100);}
     if(mentorBonus>1)p.morale=clamp(p.morale+1,20,100);
     p.xp=(p.xp||0)+(individualId?(targeted?18:0):5);p.value=valueOf(p);
@@ -2995,7 +3097,7 @@ function training(type,intensity="normal",individualId=""){
   if(type==="setpieces"){
     ensureFieldState(state);
     const routineId=state.setPieces.selected;
-    const points=(intensity==="light"?1:intensity==="intense"?3:2)+((state.coachPerks?.assistant||0)>=2?1:0)+(staffLevel("assistant")>=3?1:0);
+    const points=(intensity==="light"?1:intensity==="intense"?3:2)+(technicalLevel("assistant")>=3?1:0);
     const beforeLevel=state.setPieces.levels[routineId];
     state.setPieces.progress[routineId]+=points;
     while(state.setPieces.levels[routineId]<3&&state.setPieces.progress[routineId]>=3){
@@ -3049,7 +3151,7 @@ function sendCandidateToObservation(i){
     p.scoutReport=getStrengthWeakness(p);
   }
   if(!p.scouted){
-    let t=potentialFor(p).label,idx=POTENTIALS.findIndex(x=>x.id===t),spread=state.scoutLevel===1?2:1;
+    let t=potentialFor(p).label,idx=POTENTIALS.findIndex(x=>x.id===t),spread=technicalLevel("scout")<=1?2:technicalLevel("scout")>=4?0:1;
     p.scoutEstimate=POTENTIALS[clamp(idx+rand(-spread,spread),0,4)].label;
   }
   if($("scout-feedback")) $("scout-feedback").textContent=`${p.name} adicionado à lista de observação dos olheiros.`;
@@ -3075,8 +3177,8 @@ function refreshScoutBatch(){
 }
 function renderScouts(){
   ensureScoutCandidates();
-  $("scout-level").textContent=`Nível de observação ${state.scoutLevel} · Orçamento ${money(state.budget)}`;
-  let cost=state.scoutLevel*500;
+  ensureTechnicalTeam(state);const scoutLvl=technicalLevel("scout"),scoutCost=technicalNextCost("scout");$("scout-level").textContent=`Olheiro-chefe nível ${scoutLvl}/5 · Orçamento ${money(state.budget)} · Pontos ${state.coachPoints}`;const sp=$("scout-upgrade-point"),sb=$("scout-upgrade-budget");if(sp){sp.disabled=scoutLvl>=5||state.coachPoints<=0;sp.textContent=scoutLvl>=5?"Olheiro-chefe no máximo":"⭐ Melhorar com 1 ponto";}if(sb){sb.disabled=scoutLvl>=5||state.budget<scoutCost;sb.textContent=scoutLvl>=5?"Nível máximo":`＋ Melhorar por ${money(scoutCost)}`;}
+  let cost=technicalLevel("scout")*500;
   let box=$("scoutPlayers");box.innerHTML="";
   let observedList=state.scoutCandidates
     .map((p,i)=>({p,i}))
@@ -3126,14 +3228,14 @@ function scoutPlayer(i){
   let p=state.scoutCandidates[i];
   if(!p||p.scouted)return;
   p.observedQueue=true;
-  let cost=state.scoutLevel*500;
+  let cost=technicalLevel("scout")*500;
   if(state.budget<cost){
     if($("scout-feedback")) $("scout-feedback").textContent=`Orçamento insuficiente para observar ${p.name} (${money(cost)}).`;
     return;
   }
   state.budget-=cost;
   p.scoutReport=getStrengthWeakness(p);
-  if(state.scoutLevel + (state.coachPerks?.scouting || 0) >= 3){
+  if(technicalLevel("scout") >= 3){
     p.scouted=true;
     p.scoutEstimate=potentialFor(p).label;
     addInboxMessage({
@@ -3143,7 +3245,7 @@ function scoutPlayer(i){
     });
     if($("scout-feedback")) $("scout-feedback").textContent=`Relatório concluído para ${p.name}: potencial ${p.scoutEstimate}.`;
   }else{
-    let t=potentialFor(p).label,idx=POTENTIALS.findIndex(x=>x.id===t),spread=state.scoutLevel===1?2:1;
+    let t=potentialFor(p).label,idx=POTENTIALS.findIndex(x=>x.id===t),spread=technicalLevel("scout")<=1?2:technicalLevel("scout")>=4?0:1;
     p.scoutEstimate=POTENTIALS[clamp(idx+rand(-spread,spread),0,4)].label;
     if($("scout-feedback")) $("scout-feedback").textContent=`Relatório preliminar de ${p.name}: potencial estimado ${p.scoutEstimate}.`;
   }
@@ -3151,24 +3253,7 @@ function scoutPlayer(i){
   renderScouts();
   renderDashboard();
 }
-function hireScout(){
-  let cost=state.scoutLevel===1?12000:state.scoutLevel===2?22000:0;
-  if(state.scoutLevel>=3){
-    if($("scout-feedback")) $("scout-feedback").textContent="A equipa de olheiros já está no nível máximo (Nível 3).";
-    return;
-  }
-  if(state.budget<cost){
-    if($("scout-feedback")) $("scout-feedback").textContent=`Precisas de ${money(cost)} para melhorar os olheiros.`;
-    return;
-  }
-  if(!confirm(`Melhorar os olheiros para o nível ${state.scoutLevel+1} por ${money(cost)}?`))return;
-  state.budget-=cost;
-  state.scoutLevel++;
-  if($("scout-feedback")) $("scout-feedback").textContent=`Equipa de olheiros promovida ao Nível ${state.scoutLevel}!`;
-  saveGame();
-  renderScouts();
-  renderDashboard();
-}
+function hireScout(){return upgradeTechnicalTeam("scout","budget");}
 function signScoutedPlayer(i,priceOverride=null){
   let p=state.scoutCandidates[i];if(!p)return;
   if(state.playedRounds.length===0 && state.round===1 && state.players.length>=15){alert("Para iniciar a época, o plantel pode ter no máximo 15 jogadores.");return}
@@ -3762,15 +3847,15 @@ function addHeadline(title,body,tone="neutral",competition="Liga"){
   state.headlines=state.headlines.slice(0,12);
   return headline;
 }
-function headlinesHtml(){
+function headlinesHtml(limit=3){
   ensureClubLifeState(state);
   if(!state.headlines.length)return `<div class="headline-box"><strong>📰 Manchetes do clube</strong><div class="muted" style="font-size:12px;margin-top:5px">As primeiras manchetes aparecem depois do próximo jogo.</div></div>`;
-  return `<div class="headline-box"><strong>📰 Manchetes do clube</strong>${state.headlines.slice(0,3).map(h=>`<div class="headline-item headline-${esc(h.tone||"neutral")}"><div class="headline-title">${esc(h.title)}</div><div class="muted" style="font-size:11px">Época ${h.season} · ${esc(h.competition||"Liga")}${h.competition==="Liga"?` · J${h.round}`:""}</div><div style="font-size:12px;margin-top:3px">${esc(h.body)}</div></div>`).join("")}</div>`;
+  return `<div class="headline-box"><strong>📰 Manchetes do clube</strong>${state.headlines.slice(0,limit).map(h=>`<div class="headline-item headline-${esc(h.tone||"neutral")}"><div class="headline-title">${esc(h.title)}</div><div class="muted" style="font-size:11px">Época ${h.season} · ${esc(h.competition||"Liga")}${h.competition==="Liga"?` · J${h.round}`:""}</div><div style="font-size:12px;margin-top:3px">${esc(h.body)}</div></div>`).join("")}</div>`;
 }
-function clubLifeHtml(){
+function clubLifeHtml(includeAcademy=true,headlineLimit=3){
   ensureClubLifeState(state);
   const c=state.confidence;
-  return `<div class="club-life"><strong>🏟️ Vida do clube</strong><div class="confidence-grid">${confidenceBarHtml("👔","Confiança da direção",c.board,c.lastBoardDelta)}${confidenceBarHtml("📣","Confiança dos adeptos",c.fans,c.lastFansDelta)}</div><div class="muted" style="font-size:11px;margin-top:7px">Último movimento: ${esc(c.lastReason||"—")} · Sem despedimento: confiança alta pode trazer bónus; confiança muito baixa mexe com a moral.</div>${academyHtml()}${headlinesHtml()}</div>`;
+  return `<div class="club-life"><strong>🏟️ Vida do clube</strong><div class="confidence-grid">${confidenceBarHtml("👔","Confiança da direção",c.board,c.lastBoardDelta)}${confidenceBarHtml("📣","Confiança dos adeptos",c.fans,c.lastFansDelta)}</div><div class="muted" style="font-size:11px;margin-top:7px">Último movimento: ${esc(c.lastReason||"—")} · Sem despedimento: confiança alta pode trazer bónus; confiança muito baixa mexe com a moral.</div>${includeAcademy?academyHtml():""}${headlinesHtml(headlineLimit)}</div>`;
 }
 function headlineHtml(h){
   if(!h)return "";
@@ -3885,7 +3970,7 @@ function prepareNewSeasonClubLife(){
   generateAcademyIntake(state,true);
   const objective=state.directionObjective||{};
   addHeadline(`🌱 Nova época, nova fornada da academia`,`O ${state.clubName} arranca a Época ${state.season} com o objetivo “${objective.title||"ser competitivo"}”. Três jovens da academia esperam pela escolha do treinador.`,"neutral","Época");
-  addInboxMessage({type:"info",title:"🌱 Academia: nova escolha disponível",body:`Já podes escolher <strong>1 de 3 jovens</strong> da academia no separador Clube. O capitão será o mentor do escolhido.`});
+  addInboxMessage({type:"info",title:"🌱 Academia: nova escolha disponível",body:`Já podes escolher <strong>1 de 3 jovens</strong> da academia em Clube → Academia. O capitão será o mentor do escolhido.`});
 }
 
 
@@ -4165,7 +4250,7 @@ function applyFatigueTick(m){
 
 function recoverStaminaBetweenRounds(m){
   let playedSet=new Set([...(m&&m.playedPlayers||[]),...(state.startingLineup||[])]);
-  let coachFitness = (state.coachPerks?.fitness || 0) * 2 + staffLevel("physio")*2 + facilityLevel("gym")*2;
+  let coachFitness = technicalLevel("physio")*3 + facilityLevel("gym")*2;
   state.players.forEach(p=>{
     if(p.injury>0){
       p.stamina=100;
@@ -4669,7 +4754,7 @@ function resolveCupForRound(roundNum,m){
   let statusText="";
   if(passed){
     addCoachXP(40);
-    let financeBonus = 1 + ((state.coachPerks?.finance || 0) * 0.05);
+    let financeBonus = financeBonusMultiplier(state);
     let earnedReward = Math.round(cupInfo.reward * financeBonus);
     state.budget += earnedReward;
     if(roundNum===21){
@@ -4712,7 +4797,7 @@ function finishCupMatch(m){
   let statusText;
   if(passed){
     addCoachXP(40);
-    const financeBonus=1+((state.coachPerks?.finance||0)*0.05);
+    const financeBonus=financeBonusMultiplier(state);
     const earnedReward=Math.round(cupInfo.reward*financeBonus);
     state.budget+=earnedReward;
     if(round===21){state.cupWinner=true;state.career.cupsWon=(state.career.cupsWon||0)+1;statusText=`🏆 Campeão da Taça · +${money(earnedReward)}`;}
@@ -4732,7 +4817,7 @@ function finishCupMatch(m){
       const rating=getLivePlayerRating(m,p.id),old=p.matches||0;
       p.matches=old+1;p.seasonMatches=(p.seasonMatches||0)+1;p.avgRating=Number(((((p.avgRating||rating)*old)+rating)/p.matches).toFixed(1));
       p.form=clamp((p.form??50)+(won?4:draw?1:-3),0,100);
-      p.morale=clamp((p.morale??70)+(won?5:draw?1:-4)+(state.coachPerks?.motivator||0)+traitMatchMorale(p,won,draw),20,100);
+      p.morale=clamp((p.morale??70)+(won?5:draw?1:-4)+technicalLevel("motivator")+traitMatchMorale(p,won,draw),20,100);
     }
   });
   state.players.forEach(p=>{if((m.playedPlayers||[]).includes(p.id)&&p.injury<=0&&Math.random()<injuryRiskFor(p,m)*0.7)assignInjury(p,m);});
@@ -4805,7 +4890,7 @@ function finishLiveMatch(){
     addCoachXP(8);
   }
 
-  let coachMorale = (state.coachPerks?.motivator || 0);
+  let coachMorale = technicalLevel("motivator");
   let valuedPlayers=[];
   state.players.forEach(p=>{
     advanceInjuryAfterMatch(p);
@@ -5192,23 +5277,19 @@ function traitTrainingStamina(p,type){const tr=validTrait(p);if(type==="recovery
 function traitPressureBonus(p){return Number(traitDef(p).pressure)||0;}
 function traitMatchMorale(p,won,draw){const tr=validTrait(p);if(won)return tr==="estrela"||tr==="competitivo"?1:0;if(draw)return tr==="competitivo"?-1:0;return tr==="lider"||tr==="resiliente"?1:tr==="competitivo"||tr==="estrela"?-1:0;}
 function traitDisciplineFoulAdjustment(ids){const players=(ids||[]).map(id=>state.players.find(p=>p.id===id)).filter(Boolean);let adj=0;players.forEach(p=>{const tr=validTrait(p);if(tr==="explosivo")adj+=1;if(tr==="frio"||tr==="lider")adj-=1;});return clamp(adj,-3,3);}
-function playerPeopleDetailHtml(p){const t=traitDef(p);const injury=p.injury>0?`<div class="event-card" style="margin-top:10px"><strong>🩹 ${esc(injuryLabel(p))}</strong><div class="muted" style="font-size:12px;margin-top:4px">${esc(injuryPlanText(p))} Gere o plano no separador Clube, em Pessoas do clube.</div></div>`:"";const promise=p.promise?`<div class="muted" style="font-size:12px;margin-top:6px">🤝 Promessa ativa: ${esc(p.promise.label||"mais minutos")}.</div>`:"";return `<h3 style="color:var(--gold);margin:14px 0 8px">Personalidade</h3><div class="people-card"><span class="trait-pill">${t.icon} ${esc(t.label)}</span><div style="font-size:12px;margin-top:7px">${esc(t.desc)}</div>${promise}</div>${injury}`;}
+function playerPeopleDetailHtml(p){const t=traitDef(p);const injury=p.injury>0?`<div class="event-card" style="margin-top:10px"><strong>🩹 ${esc(injuryLabel(p))}</strong><div class="muted" style="font-size:12px;margin-top:4px">${esc(injuryPlanText(p))} Gere o plano em Clube → Pessoas.<div class="people-actions"><button type="button" class="secondary-btn" onclick="closePlayerDetails();goToClubSection('people')">Abrir departamento médico →</button></div></div></div>`:"";const promise=p.promise?`<div class="muted" style="font-size:12px;margin-top:6px">🤝 Promessa ativa: ${esc(p.promise.label||"mais minutos")}.</div>`:"";return `<h3 style="color:var(--gold);margin:14px 0 8px">Personalidade</h3><div class="people-card"><span class="trait-pill">${t.icon} ${esc(t.label)}</span><div style="font-size:12px;margin-top:7px">${esc(t.desc)}</div>${promise}</div>${injury}`;}
 
-function defaultPeopleState(){return {staff:{assistant:0,physio:0},facilities:{academy:0,gym:0,arena:0},pendingEvent:null,eventHistory:[],lastEventMatch:0,eventsThisSeason:0,lastEventType:null,promises:[]};}
+function defaultPeopleState(){return {staff:{assistant:0,physio:0},facilities:{academy:0,gym:0,arena:0},pendingEvent:null,eventHistory:[],lastEventMatch:0,eventsThisSeason:0,lastEventType:null,promises:[]};} /* staff é apenas espelho legado; a progressão vive em technicalTeam */
 function ensurePeopleState(s=state){if(!s)return null;const d=defaultPeopleState();s.people=(s.people&&typeof s.people==="object")?s.people:{};s.people.staff=Object.assign({},d.staff,s.people.staff||{});s.people.facilities=Object.assign({},d.facilities,s.people.facilities||{});["assistant","physio"].forEach(k=>s.people.staff[k]=clamp(Math.round(Number(s.people.staff[k])||0),0,3));["academy","gym","arena"].forEach(k=>s.people.facilities[k]=clamp(Math.round(Number(s.people.facilities[k])||0),0,3));s.people.pendingEvent=s.people.pendingEvent||null;s.people.eventHistory=Array.isArray(s.people.eventHistory)?s.people.eventHistory.slice(0,30):[];s.people.lastEventMatch=Number.isFinite(Number(s.people.lastEventMatch))?Number(s.people.lastEventMatch):0;s.people.eventsThisSeason=Number(s.people.eventsThisSeason)||0;s.people.lastEventType=s.people.lastEventType||null;s.people.promises=Array.isArray(s.people.promises)?s.people.promises:[];s.guideSeen=!!s.guideSeen;return s.people;}
-function staffLevel(id,s=state){return clamp(Number(ensurePeopleState(s)?.staff?.[id])||0,0,3);}
+function staffLevel(id,s=state){return technicalLevel(id,s);} /* compatibilidade interna: lê a Equipa Técnica unificada */
 function facilityLevel(id,s=state){return clamp(Number(ensurePeopleState(s)?.facilities?.[id])||0,0,3);}
-const STAFF_DEFS={
-  assistant:{icon:"🧠",label:"Treinador adjunto",desc:"Treino mais eficaz (+2% por nível) e, no nível 3, bolas paradas progridem mais depressa.",costs:[12000,22000,38000]},
-  physio:{icon:"🩺",label:"Fisioterapeuta",desc:"Melhor recuperação entre jogos e menor risco de lesão/recaída.",costs:[10000,20000,34000]},
-  scout:{icon:"🔎",label:"Olheiro-chefe",desc:"Usa o sistema de olheiros já existente: relatórios mais rápidos e potencial revelado.",costs:[12000,22000]}
-};
+const STAFF_DEFS=TECHNICAL_TEAM_DEFS; /* alias legado; não é uma segunda progressão */
 const FACILITY_DEFS={
   academy:{icon:"🌱",label:"Academia",desc:"Jovens entram mais preparados e evoluem um pouco melhor.",costs:[18000,36000,65000]},
   gym:{icon:"🏋️",label:"Ginásio / recuperação",desc:"Mais recuperação física e menor risco de recaída.",costs:[16000,32000,58000]},
   arena:{icon:"🏟️",label:"Pavilhão",desc:"Bilheteira simples nos jogos em casa e ambiente mais forte.",costs:[20000,42000,75000]}
 };
-function upgradeStaff(id){ensurePeopleState(state);if(id==="scout"){const before=state.scoutLevel||1;hireScout();if((state.scoutLevel||1)>before){addHeadline(`🔎 Olheiro-chefe reforçado`,`O ${state.clubName} subiu a equipa de olheiros para o nível ${state.scoutLevel}.`,"positive","Clube");checkAchievements({staffUpgrade:id});saveGame();renderAll();}else renderPeoplePanel();return;}const def=STAFF_DEFS[id];if(!def)return;const lvl=staffLevel(id);if(lvl>=3){alert("Já está no nível máximo.");return;}const cost=def.costs[lvl];if(state.budget<cost){alert(`Precisas de ${money(cost)} para melhorar ${def.label}.`);return;}if(!confirm(`Melhorar ${def.label} para o nível ${lvl+1} por ${money(cost)}? Sem salários nem contratos: é um investimento único.`))return;state.budget-=cost;state.people.staff[id]=lvl+1;addHeadline(`${def.icon} ${def.label} reforçado`,`O ${state.clubName} investiu ${money(cost)} e subiu ${def.label} para o nível ${lvl+1}.`,"positive","Clube");addInboxMessage({type:"info",title:`${def.icon} Staff melhorado: ${def.label}`,body:`Nível <strong>${lvl+1}/3</strong>. ${esc(def.desc)}`});checkAchievements({staffUpgrade:id});saveGame();renderAll();}
+function upgradeStaff(id){return upgradeTechnicalTeam(id,"budget");}
 function upgradeFacility(id){ensurePeopleState(state);const def=FACILITY_DEFS[id];if(!def)return;const lvl=facilityLevel(id);if(lvl>=3){alert("Já está no nível máximo.");return;}const cost=def.costs[lvl];if(state.budget<cost){alert(`Precisas de ${money(cost)} para melhorar ${def.label}.`);return;}if(!confirm(`Melhorar ${def.label} para o nível ${lvl+1} por ${money(cost)}?`))return;state.budget-=cost;state.people.facilities[id]=lvl+1;addHeadline(`${def.icon} ${def.label} melhorado`,`O ${state.clubName} investiu ${money(cost)} nas instalações. ${def.label} está agora no nível ${lvl+1}.`,"positive","Clube");addInboxMessage({type:"info",title:`${def.icon} Instalação melhorada: ${def.label}`,body:`Nível <strong>${lvl+1}/3</strong>. ${esc(def.desc)}`});checkAchievements({facilityUpgrade:id});saveGame();renderAll();}
 function applyArenaMatchIncome(m){const lvl=facilityLevel("arena");if(!lvl||!m?.isHome)return 0;const income=lvl*1200+(rivalryLevelFor(m.opponentName)>=30?lvl*400:0);state.budget=(Number(state.budget)||0)+income;return income;}
 
@@ -5217,11 +5298,11 @@ const INJURY_TYPES=["entorse no tornozelo","sobrecarga muscular","pancada no joe
 function injurySeverity(games){return games>=4?"grave":games>=3?"moderada":games>=2?"leve":"muito leve";}
 function ensureInjuryDetail(p,s=state){if(!p)return null;p.injury=Math.max(0,Math.round(Number(p.injury)||0));if(p.injury<=0){p.injuryDetail=null;return null;}if(!p.injuryDetail||typeof p.injuryDetail!=="object"){const h=stableHash(`${p.name}|${p.id}|${p.injury}`);p.injuryDetail={type:INJURY_TYPES[h%INJURY_TYPES.length],severity:injurySeverity(p.injury),total:p.injury,plan:"normal",risk:6,forcedAttempted:false,startedSeason:s?.season||1,startedRound:s?.round||1,returnNote:"Regresso estimado após a recuperação completa."};}p.injuryDetail.severity=injurySeverity(Math.max(p.injury,Number(p.injuryDetail.total)||p.injury));p.injuryDetail.plan=["cautious","normal","forced"].includes(p.injuryDetail.plan)?p.injuryDetail.plan:"normal";return p.injuryDetail;}
 function injuryLabel(p){const d=ensureInjuryDetail(p);return d?`${d.type} · ${d.severity} · ${p.injury} jogo(s) fora`:`${p.injury} jogo(s) fora`;}
-function injuryRelapseRisk(p){const d=ensureInjuryDetail(p);if(!d)return 0;let risk=d.plan==="cautious"?2:d.plan==="forced"?18:6;risk-=staffLevel("physio")*2+facilityLevel("gym")*1;if(validTrait(p)==="resiliente")risk-=2;if(validTrait(p)==="explosivo")risk+=2;return clamp(risk,1,24);}
+function injuryRelapseRisk(p){const d=ensureInjuryDetail(p);if(!d)return 0;let risk=d.plan==="cautious"?2:d.plan==="forced"?18:6;risk-=Math.floor(technicalLevel("physio")*1.2)+facilityLevel("gym")*1;if(validTrait(p)==="resiliente")risk-=2;if(validTrait(p)==="explosivo")risk+=2;return clamp(risk,1,24);}
 function injuryPlanText(p){const d=ensureInjuryDetail(p);if(!d)return "";const plan={cautious:"Plano cauteloso",normal:"Plano normal",forced:"Regresso forçado"}[d.plan];return `${plan} · risco estimado de recaída ${injuryRelapseRisk(p)}%.`;}
-function injuryRiskFor(p,m){let risk=0.016;if((p.stamina||100)<45)risk+=0.010;if((p.age||20)>=30)risk+=0.006;if(validTrait(p)==="explosivo")risk+=0.004;if(validTrait(p)==="resiliente")risk-=0.004;risk-=staffLevel("physio")*0.0025+facilityLevel("gym")*0.0015;return clamp(risk,0.004,0.04);}
-function assignInjury(p,m=null){if(!p||p.injury>0)return null;let games=Math.random()<0.55?1:Math.random()<0.78?2:Math.random()<0.93?3:4;if(staffLevel("physio")>=2&&games>1&&Math.random()<0.35)games--;p.injury=games;p.injuryDetail={type:INJURY_TYPES[rand(0,INJURY_TYPES.length-1)],severity:injurySeverity(games),total:games,plan:"normal",risk:6,forcedAttempted:false,startedSeason:state.season,startedRound:state.round,returnNote:"Escolhe o plano de recuperação no Clube."};p.stamina=clamp(p.stamina-12,15,100);addInboxMessage({type:"info",title:`🩹 Lesão: ${p.name}`,body:`<strong>${esc(p.name)}</strong> sofreu ${esc(p.injuryDetail.type)} (${esc(p.injuryDetail.severity)}). Estimativa: <strong>${games} jogo(s)</strong> fora. No Clube, em Pessoas do clube, podes escolher cautela, plano normal ou forçar o regresso.`});addHeadline(`🩹 ${p.name} lesionado`,`${p.name} vai falhar cerca de ${games} jogo(s) por ${p.injuryDetail.type}. O plano de recuperação está nas mãos do treinador.`,"negative","Plantel");return p.injuryDetail;}
-function setInjuryPlan(playerId,plan){const p=state.players.find(x=>x.id===playerId);if(!p||p.injury<=0)return;const d=ensureInjuryDetail(p);if(plan==="forced"&&p.injury<=1){alert("Já falta só um jogo: forçar agora não encurta a paragem. Mantém o plano normal ou cauteloso.");return;}if(plan==="forced"){if(d.forcedAttempted){alert("Já tentaste forçar este regresso.");return;}const risk=injuryRelapseRisk({...p,injuryDetail:{...d,plan:"forced"}});if(!confirm(`Forçar o regresso de ${p.name}? Pode voltar um jogo mais cedo, mas o risco de recaída sobe para cerca de ${risk}%.`))return;d.plan="forced";d.forcedAttempted=true;const successChance=clamp(0.48+staffLevel("physio")*0.06+facilityLevel("gym")*0.03,0.42,0.72);if(p.injury>1&&Math.random()<successChance){p.injury--;p.morale=clamp(p.morale+3,20,100);addInboxMessage({type:"info",title:`💪 ${p.name} acelera a recuperação`,body:`O plano forçado resultou por agora: faltam <strong>${p.injury} jogo(s)</strong>. O risco de recaída continua mais alto.`});}else{p.morale=clamp(p.morale-3,20,100);p.form=clamp((p.form??50)-3,0,100);addInboxMessage({type:"info",title:`⚠️ ${p.name} não respondeu ao esforço`,body:`A tentativa de acelerar não encurtou a paragem e deixou o jogador frustrado. Risco de recaída: <strong>${risk}%</strong>.`});}}else{const nextPlan=plan==="cautious"?"cautious":"normal";if(nextPlan!==d.plan){d.plan=nextPlan;if(nextPlan==="cautious"&&!d.cautiousRewarded){d.cautiousRewarded=true;p.morale=clamp(p.morale+2,20,100);}}}saveGame();renderAll();}
+function injuryRiskFor(p,m){let risk=0.016;if((p.stamina||100)<45)risk+=0.010;if((p.age||20)>=30)risk+=0.006;if(validTrait(p)==="explosivo")risk+=0.004;if(validTrait(p)==="resiliente")risk-=0.004;risk-=technicalLevel("physio")*0.0015+facilityLevel("gym")*0.0015;return clamp(risk,0.004,0.04);}
+function assignInjury(p,m=null){if(!p||p.injury>0)return null;let games=Math.random()<0.55?1:Math.random()<0.78?2:Math.random()<0.93?3:4;if(technicalLevel("physio")>=3&&games>1&&Math.random()<0.35)games--;p.injury=games;p.injuryDetail={type:INJURY_TYPES[rand(0,INJURY_TYPES.length-1)],severity:injurySeverity(games),total:games,plan:"normal",risk:6,forcedAttempted:false,startedSeason:state.season,startedRound:state.round,returnNote:"Escolhe o plano de recuperação no Clube."};p.stamina=clamp(p.stamina-12,15,100);addInboxMessage({type:"info",title:`🩹 Lesão: ${p.name}`,body:`<strong>${esc(p.name)}</strong> sofreu ${esc(p.injuryDetail.type)} (${esc(p.injuryDetail.severity)}). Estimativa: <strong>${games} jogo(s)</strong> fora. Em Clube → Pessoas, podes escolher cautela, plano normal ou forçar o regresso.`});addHeadline(`🩹 ${p.name} lesionado`,`${p.name} vai falhar cerca de ${games} jogo(s) por ${p.injuryDetail.type}. O plano de recuperação está nas mãos do treinador.`,"negative","Plantel");return p.injuryDetail;}
+function setInjuryPlan(playerId,plan){const p=state.players.find(x=>x.id===playerId);if(!p||p.injury<=0)return;const d=ensureInjuryDetail(p);if(plan==="forced"&&p.injury<=1){alert("Já falta só um jogo: forçar agora não encurta a paragem. Mantém o plano normal ou cauteloso.");return;}if(plan==="forced"){if(d.forcedAttempted){alert("Já tentaste forçar este regresso.");return;}const risk=injuryRelapseRisk({...p,injuryDetail:{...d,plan:"forced"}});if(!confirm(`Forçar o regresso de ${p.name}? Pode voltar um jogo mais cedo, mas o risco de recaída sobe para cerca de ${risk}%.`))return;d.plan="forced";d.forcedAttempted=true;const successChance=clamp(0.48+technicalLevel("physio")*0.035+facilityLevel("gym")*0.03,0.42,0.72);if(p.injury>1&&Math.random()<successChance){p.injury--;p.morale=clamp(p.morale+3,20,100);addInboxMessage({type:"info",title:`💪 ${p.name} acelera a recuperação`,body:`O plano forçado resultou por agora: faltam <strong>${p.injury} jogo(s)</strong>. O risco de recaída continua mais alto.`});}else{p.morale=clamp(p.morale-3,20,100);p.form=clamp((p.form??50)-3,0,100);addInboxMessage({type:"info",title:`⚠️ ${p.name} não respondeu ao esforço`,body:`A tentativa de acelerar não encurtou a paragem e deixou o jogador frustrado. Risco de recaída: <strong>${risk}%</strong>.`});}}else{const nextPlan=plan==="cautious"?"cautious":"normal";if(nextPlan!==d.plan){d.plan=nextPlan;if(nextPlan==="cautious"&&!d.cautiousRewarded){d.cautiousRewarded=true;p.morale=clamp(p.morale+2,20,100);}}}saveGame();renderAll();}
 function advanceInjuryAfterMatch(p){if(!p||p.injury<=0)return;const d=ensureInjuryDetail(p);const risk=injuryRelapseRisk(p);p.injury=Math.max(0,p.injury-1);if(p.injury>0)return;if(Math.random()*100<risk){p.injury=rand(1,2);p.injuryDetail={...d,type:d.type+" (recaída)",severity:injurySeverity(p.injury),total:p.injury,plan:"cautious",forcedAttempted:false,startedSeason:state.season,startedRound:state.round};p.morale=clamp(p.morale-5,20,100);addInboxMessage({type:"info",title:`🩹 Recaída de ${p.name}`,body:`<strong>${esc(p.name)}</strong> teve uma recaída e fica mais <strong>${p.injury} jogo(s)</strong> fora. O plano passa automaticamente a cauteloso.`});addHeadline(`🩹 Recaída de ${p.name}`,`O regresso foi cedo demais e ${p.name} volta ao departamento médico.`,"negative","Plantel");}else{p.injuryDetail=null;p.morale=clamp(p.morale+4,20,100);p.form=clamp((p.form??50)+2,0,100);ensureAchievementState(state);state.achievementStats.injuryComebacks=(Number(state.achievementStats.injuryComebacks)||0)+1;addMoment("injury_comeback",`💪 Regresso de ${p.name}`,`${p.name} voltou após lesão e está novamente disponível.`);addInboxMessage({type:"info",title:`✅ ${p.name} está recuperado`,body:`<strong>${esc(p.name)}</strong> terminou a recuperação e já pode ser convocado.`});}}
 function resetPeopleForNewSeason(){ensurePeopleState(state);state.people.eventsThisSeason=0;state.people.lastEventMatch=Number(state.career?.played)||0;state.people.promises=[];state.players.forEach(p=>{p.promise=null;});}
 
@@ -5253,7 +5334,7 @@ function buildPeopleEvent(m,ctx,extra){ensurePeopleState(state);const players=st
  const fresh=types.filter(e=>e.type!==state.people.lastEventType);const chosen=pick(fresh.length?fresh:types);
  return {...chosen,id:Date.now()+"_"+rand(100,999),season:state.season,round:Math.min(state.round||1,TOTAL_LEAGUE_ROUNDS),createdAfterMatch:state.career?.played||0,status:"pending"};
 }
-function maybeGeneratePeopleEvent(m,ctx={},extra={}){ensurePeopleState(state);if(state.people.pendingEvent)return null;const played=Number(state.career?.played||0);if(played<1)return null;if(state.people.eventsThisSeason>=6)return null;const since=played-(Number(state.people.lastEventMatch)||-99);if(since<3)return null;const chance=since>=6?1:0.42;if(Math.random()>chance)return null;const ev=buildPeopleEvent(m,ctx,extra);state.people.pendingEvent=ev;state.people.lastEventMatch=played;state.people.lastEventType=ev.type;state.people.eventsThisSeason++;addInboxMessage({type:"info",title:`🧑‍🤝‍🧑 ${ev.title}`,body:`${esc(ev.body)}<br><strong>Decide no separador Clube, em Pessoas do clube.</strong> Não bloqueia o próximo jogo.`});return ev;}
+function maybeGeneratePeopleEvent(m,ctx={},extra={}){ensurePeopleState(state);if(state.people.pendingEvent)return null;const played=Number(state.career?.played||0);if(played<1)return null;if(state.people.eventsThisSeason>=6)return null;const since=played-(Number(state.people.lastEventMatch)||-99);if(since<3)return null;const chance=since>=6?1:0.42;if(Math.random()>chance)return null;const ev=buildPeopleEvent(m,ctx,extra);state.people.pendingEvent=ev;state.people.lastEventMatch=played;state.people.lastEventType=ev.type;state.people.eventsThisSeason++;addInboxMessage({type:"info",title:`🧑‍🤝‍🧑 ${ev.title}`,body:`${esc(ev.body)}<br><strong>Decide em Clube → Pessoas.</strong> Não bloqueia o próximo jogo.`});return ev;}
 function applyEventEffects(ev,choice){let fx=choice.effects||{};const player=state.players.find(p=>p.id===ev.playerId);const notes=[];if(fx.budget){const delta=Math.max(Number(fx.budget)||0,-(Number(state.budget)||0));state.budget=(Number(state.budget)||0)+delta;notes.push(`orçamento ${delta>=0?"+":""}${money(delta)}`);}if(fx.teamMorale){state.players.forEach(p=>p.morale=clamp((p.morale??70)+fx.teamMorale,20,100));notes.push(`moral da equipa ${fx.teamMorale>=0?"+":""}${fx.teamMorale}`);}if(fx.youthMorale){state.players.filter(p=>p.age<=21).forEach(p=>p.morale=clamp((p.morale??70)+fx.youthMorale,20,100));notes.push(`jovens +${fx.youthMorale} moral`);}if(player&&fx.playerMorale){player.morale=clamp((player.morale??70)+fx.playerMorale,20,100);notes.push(`${player.name} ${fx.playerMorale>=0?"+":""}${fx.playerMorale} moral`);}if(fx.board||fx.fans){const fansFx=(fx.budget&&fx.budget<0&&(Number(state.budget)||0)<Math.abs(fx.budget))?Math.min(fx.fans||0,2):(fx.fans||0);updateConfidence(fx.board||0,fansFx,ev.title);fx={...fx,fans:fansFx};if(fx.board)notes.push(`direção ${fx.board>=0?"+":""}${fx.board}`);if(fx.fans)notes.push(`adeptos ${fx.fans>=0?"+":""}${fx.fans}`);}if(player&&fx.promise){player.promise={type:fx.promise,label:fx.promise==="minutos"?"jogar no próximo jogo":"ter uma oportunidade em breve",season:state.season,round:state.round};state.people.promises=(state.people.promises||[]).filter(x=>x.playerId!==player.id);state.people.promises.push({playerId:player.id,type:fx.promise,createdMatch:state.career?.played||0});notes.push(`promessa registada para ${player.name}`);}if(fx.xp){addCoachXP(fx.xp);notes.push(`+${fx.xp} XP`);}return notes;}
 function resolvePeopleEvent(choiceIndex){ensurePeopleState(state);const ev=state.people.pendingEvent;if(!ev)return;const choice=ev.choices?.[choiceIndex];if(!choice)return;const notes=applyEventEffects(ev,choice);const resolved={...ev,status:"resolved",choiceIndex,choiceLabel:choice.label,effects:notes,resolvedSeason:state.season,resolvedRound:state.round};state.people.eventHistory.unshift(resolved);state.people.eventHistory=state.people.eventHistory.slice(0,30);state.people.pendingEvent=null;ensureAchievementState(state);state.achievementStats.peopleEvents=(Number(state.achievementStats.peopleEvents)||0)+1;addHeadline(`🧑‍🤝‍🧑 ${ev.title}`,`${choice.label}. ${notes.join(" · ")}.`,choiceIndex===0?"positive":"neutral","Clube");addInboxMessage({type:"info",title:`✅ Decisão tomada: ${ev.title}`,body:`<strong>${esc(choice.label)}</strong><br>${esc(notes.join(" · "))}.`});checkAchievements({peopleEvent:ev});saveGame();renderAll();}
 function resolvePlayerPromisesAfterMatch(m){ensurePeopleState(state);const promises=state.people.promises||[];if(!promises.length)return;const remaining=[];promises.forEach(pr=>{const p=state.players.find(x=>x.id===pr.playerId);if(!p)return;const played=(m.playedPlayers||[]).includes(p.id);if(played){p.morale=clamp((p.morale??70)+4,20,100);p.promise=null;addInboxMessage({type:"info",title:`🤝 Promessa cumprida: ${p.name}`,body:`<strong>${esc(p.name)}</strong> jogou e sentiu a confiança do treinador. Moral +4.`});}else if(p.injury>0){remaining.push(pr);}else{p.morale=clamp((p.morale??70)-5,20,100);p.promise=null;addInboxMessage({type:"info",title:`⚠️ Promessa por cumprir: ${p.name}`,body:`<strong>${esc(p.name)}</strong> esperava jogar e ficou de fora. Moral -5.`});}});state.people.promises=remaining;}
@@ -5290,32 +5371,32 @@ function museumHtml(){ensureMemoryState(state);const rec=refreshMemoryRecords(st
 
 /* Painel Pessoas + guia/partilha/feedback */
 function peopleEventHtml(){ensurePeopleState(state);const ev=state.people.pendingEvent;if(!ev)return `<div class="muted" style="font-size:12px;margin-top:8px">Sem decisões de balneário pendentes. Novos eventos aparecem depois de alguns jogos, sem spam e sem bloquear a época.</div>`;return `<div class="event-card"><strong>${esc(ev.title)}</strong><div style="font-size:13px;margin-top:6px;line-height:1.45">${esc(ev.body)}</div><div class="event-choices">${ev.choices.map((c,i)=>`<button type="button" class="${i===0?"primary-btn":"secondary-btn"} event-choice" onclick="resolvePeopleEvent(${i})"><strong>${esc(c.label)}</strong><br><span style="font-size:11px;opacity:.88">${esc(c.detail)}</span></button>`).join("")}</div></div>`;}
-function injuredPeopleHtml(){const injured=state.players.filter(p=>p.injury>0);if(!injured.length)return `<div class="people-card"><h4>🩹 Departamento médico</h4><div class="muted" style="font-size:12px">Plantel sem lesões neste momento. Fisioterapeuta nível ${staffLevel("physio")}/3 · Ginásio nível ${facilityLevel("gym")}/3.</div></div>`;return `<div class="people-card"><h4>🩹 Departamento médico</h4>${injured.map(p=>`<div style="padding:8px 0;border-top:1px solid #ffffff18"><strong>${esc(p.name)}</strong> <span class="trait-pill">${esc(traitLabel(p))}</span><div class="muted" style="font-size:12px;margin-top:3px">${esc(injuryLabel(p))}<br>${esc(injuryPlanText(p))}</div><div class="people-actions"><button type="button" class="secondary-btn" onclick="setInjuryPlan(${p.id},'cautious')">🐢 Cautela</button><button type="button" class="secondary-btn" onclick="setInjuryPlan(${p.id},'normal')">✅ Normal</button><button type="button" class="warning-btn" onclick="setInjuryPlan(${p.id},'forced')">⚠️ Forçar regresso</button></div></div>`).join("")}</div>`;}
-function renderPeoplePanel(){const host=$("people-host");if(!host||!state)return;ensurePeopleState(state);ensureMemoryState(state);const staffCards=Object.entries(STAFF_DEFS).map(([id,def])=>{const lvl=id==="scout"?clamp(state.scoutLevel||1,1,3):staffLevel(id);const max=id==="scout"?3:3;const cost=id==="scout"?(lvl===1?12000:lvl===2?22000:null):def.costs[lvl];return `<div class="people-card"><h4>${def.icon} ${esc(def.label)}</h4><div class="people-level">Nível ${lvl}/${max}</div><div class="muted" style="font-size:12px;line-height:1.4">${esc(def.desc)}</div><div class="people-actions"><button type="button" class="primary-btn" ${!cost||state.budget<cost?"disabled":""} onclick="upgradeStaff('${id}')">${cost?`Melhorar · ${money(cost)}`:"Nível máximo"}</button></div></div>`;}).join("");const facilityCards=Object.entries(FACILITY_DEFS).map(([id,def])=>{const lvl=facilityLevel(id);const cost=def.costs[lvl];return `<div class="people-card"><h4>${def.icon} ${esc(def.label)}</h4><div class="people-level">Nível ${lvl}/3</div><div class="muted" style="font-size:12px;line-height:1.4">${esc(def.desc)}</div><div class="people-actions"><button type="button" class="primary-btn" ${!cost||state.budget<cost?"disabled":""} onclick="upgradeFacility('${id}')">${cost?`Melhorar · ${money(cost)}`:"Nível máximo"}</button></div></div>`;}).join("");const topRival=Object.values(state.memory.rivals||{}).filter(r=>r.played>0).sort((a,b)=>b.rivalry-a.rivalry)[0];host.innerHTML=`<div class="people-panel"><div class="panel-title">🧑‍🤝‍🧑 Pessoas do clube <span class="pill">V1.42</span></div><div class="muted" style="font-size:12px;line-height:1.45">Traços nas cartas, decisões de balneário, staff, instalações, lesões com plano e memória dos confrontos. Simples de ler, sem salários nem contratos complexos.</div>${peopleEventHtml()}<div class="people-grid">${staffCards}${facilityCards}${injuredPeopleHtml()}<div class="people-card"><h4>⚔️ Memória e rivalidade</h4><div class="muted" style="font-size:12px;line-height:1.45">${topRival?`Maior rivalidade: <strong>${esc(topRival.name)}</strong> · ${Math.round(topRival.rivalry)}/100<br>${esc(rivalHistoryText(topRival.name))}`:"Ainda sem rivalidade registada. Jogos apertados, Taça e reviravoltas fazem crescer a história."}</div><div class="people-actions"><button type="button" class="secondary-btn" onclick="goToStatsTab()">🏛️ Ver museu e recordes</button></div></div></div><div class="people-actions"><button type="button" class="secondary-btn" onclick="openHelpGuide()">❓ Como jogar</button><button type="button" class="secondary-btn" onclick="shareGame()">📲 Partilhar / instalar</button><button type="button" class="secondary-btn" onclick="openFeedbackBox()">💬 Copiar feedback</button></div></div>`;}
+function injuredPeopleHtml(){const injured=state.players.filter(p=>p.injury>0);if(!injured.length)return `<div class="people-card"><h4>🩹 Departamento médico</h4><div class="muted" style="font-size:12px">Plantel sem lesões neste momento. Preparador físico/fisioterapeuta nível ${technicalLevel("physio")}/5 · Ginásio nível ${facilityLevel("gym")}/3.</div></div>`;return `<div class="people-card"><h4>🩹 Departamento médico</h4>${injured.map(p=>`<div style="padding:8px 0;border-top:1px solid #ffffff18"><strong>${esc(p.name)}</strong> <span class="trait-pill">${esc(traitLabel(p))}</span><div class="muted" style="font-size:12px;margin-top:3px">${esc(injuryLabel(p))}<br>${esc(injuryPlanText(p))}</div><div class="people-actions"><button type="button" class="secondary-btn" onclick="setInjuryPlan(${p.id},'cautious')">🐢 Cautela</button><button type="button" class="secondary-btn" onclick="setInjuryPlan(${p.id},'normal')">✅ Normal</button><button type="button" class="warning-btn" onclick="setInjuryPlan(${p.id},'forced')">⚠️ Forçar regresso</button></div></div>`).join("")}</div>`;}
+function renderPeoplePanel(){const host=$("people-host");if(!host||!state)return;ensurePeopleState(state);ensureMemoryState(state);ensureTechnicalTeam(state);const facilityCards=Object.entries(FACILITY_DEFS).map(([id,def])=>{const lvl=facilityLevel(id);const cost=def.costs[lvl];return `<div class="people-card"><h4>${def.icon} ${esc(def.label)}</h4><div class="people-level">Nível ${lvl}/3</div><div class="muted" style="font-size:12px;line-height:1.4">${esc(def.desc)}</div><div class="people-actions"><button type="button" class="primary-btn" ${!cost||state.budget<cost?"disabled":""} onclick="upgradeFacility('${id}')">${cost?`Melhorar · ${money(cost)}`:"Nível máximo"}</button></div></div>`;}).join("");const topRival=Object.values(state.memory.rivals||{}).filter(r=>r.played>0).sort((a,b)=>b.rivalry-a.rivalry)[0];const teamSummary=Object.entries(TECHNICAL_TEAM_DEFS).map(([id,def])=>`${def.icon} ${esc(def.label)} <strong>${technicalLevel(id)}/5</strong>`).join(" · ");host.innerHTML=`<div class="people-panel"><div class="panel-title">🧑‍🤝‍🧑 Pessoas do clube <span class="pill">V1.42.1</span></div><div class="muted" style="font-size:12px;line-height:1.45">Traços nas cartas, decisões de balneário, instalações, lesões com plano e memória dos confrontos. Simples de ler, sem salários nem contratos complexos.</div>${peopleEventHtml()}<div class="people-grid"><div class="people-card"><h4>🧠 Equipa Técnica</h4><div class="muted" style="font-size:12px;line-height:1.55">${teamSummary}</div><div class="people-actions"><button type="button" class="primary-btn" onclick="showClubSection('coach')">Gerir em Treinador →</button></div></div>${facilityCards}${injuredPeopleHtml()}<div class="people-card"><h4>⚔️ Memória e rivalidade</h4><div class="muted" style="font-size:12px;line-height:1.45">${topRival?`Maior rivalidade: <strong>${esc(topRival.name)}</strong> · ${Math.round(topRival.rivalry)}/100<br>${esc(rivalHistoryText(topRival.name))}`:"Ainda sem rivalidade registada. Jogos apertados, Taça e reviravoltas fazem crescer a história."}</div><div class="people-actions"><button type="button" class="secondary-btn" onclick="goToStatsTab()">🏛️ Ver museu e recordes</button></div></div></div><div class="people-actions"><button type="button" class="secondary-btn" onclick="openHelpGuide()">❓ Como jogar</button><button type="button" class="secondary-btn" onclick="shareGame()">📲 Partilhar / instalar</button><button type="button" class="secondary-btn" onclick="openFeedbackBox()">💬 Copiar feedback</button></div></div>`;}
 function openPeopleModal(html){let modal=document.getElementById("people-modal");if(!modal){modal=document.createElement("div");modal.id="people-modal";modal.className="modal-backdrop";modal.innerHTML='<div class="modal-box" id="people-modal-content"></div>';document.body.appendChild(modal);}document.getElementById("people-modal-content").innerHTML=html;modal.classList.remove("hidden");}
 function closePeopleModal(){const m=document.getElementById("people-modal");if(m)m.classList.add("hidden");}
 function openHelpGuide(){openPeopleModal(`<div class="panel-title">❓ Como jogar <span class="pill">60 segundos</span></div><div class="help-steps">
- <div class="help-step"><strong>1. Clube</strong> — vê objetivo, confiança, academia, correio e <strong>Pessoas do clube</strong>: eventos, staff, instalações e lesões.</div>
+ <div class="help-step"><strong>1. Clube</strong> — usa os submenus <strong>Resumo · Pessoas · Academia · Correio · Treinador</strong>. A <strong>Equipa Técnica</strong> fica em Treinador e cada cargo sobe com 1 ponto ou orçamento.</div>
  <div class="help-step"><strong>2. Plantel</strong> — escolhe o 5 inicial, funções, quarteto e bola parada. Cada carta mostra o <strong>traço de personalidade</strong>.</div>
  <div class="help-step"><strong>3. Treino</strong> — uma sessão por jornada. O relatório pós-jogo sugere foco e intensidade.</div>
  <div class="help-step"><strong>4. Jogo</strong> — prepara tática/postura, reage ao plano adversário e usa um timeout por parte com instrução.</div>
  <div class="help-step"><strong>5. Mercado e Olheiros</strong> — observa, negoceia e contrata. Propostas pelos teus destaques chegam ao correio com aceitar/recusar/contrapropor.</div>
  <div class="help-step"><strong>6. Estatísticas</strong> — conquistas, museu, recordes, lendas e rivalidades da tua carreira.</div></div>
- <p class="muted" style="font-size:12px;line-height:1.45">A carreira fica guardada neste telemóvel/browser. Exporta uma cópia de vez em quando em Clube → Exportar carreira.</p>
+ <p class="muted" style="font-size:12px;line-height:1.45">A carreira fica guardada neste telemóvel/browser. Exporta uma cópia de vez em quando em Clube → Treinador → Exportar carreira.</p>
  <div class="flex"><button type="button" class="secondary-btn" onclick="shareGame()">📲 Partilhar / instalar</button><button type="button" class="primary-btn" onclick="closePeopleModal()">Vamos jogar</button></div>`);}
 function maybeShowFirstGuide(){if(!state||state.guideSeen)return;state.guideSeen=true;saveGame();setTimeout(openHelpGuide,250);}
 async function copyText(text,okMsg){try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);alert(okMsg);return true;}}catch(_){}const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy");}catch(_){}ta.remove();alert(ok?okMsg:"Copia manualmente o texto da caixa.");return ok;}
-async function shareGame(){const url=location.href.split("#")[0];const text=`Retro Futsal Manager V1.42 — Pessoas ⚽\nUm manager de futsal retro para telemóvel: táticas, quartetos, academia, balneário, rivalidades e museu do clube.\nJoga aqui: ${url}\nPara instalar: Android/Chrome → menu ⋮ → Instalar app/Adicionar ao ecrã principal. iPhone/Safari → Partilhar → Adicionar ao ecrã principal.`;if(navigator.share){try{await navigator.share({title:"Retro Futsal Manager V1.42",text});return;}catch(e){if(e?.name==="AbortError")return;}}openPeopleModal(`<div class="panel-title">📲 Partilhar / instalar</div><p style="line-height:1.5">Envia este texto à tropa. A carreira de cada um fica guardada no próprio telemóvel.</p><textarea id="share-text" class="feedback-box" readonly>${esc(text)}</textarea><div class="help-steps"><div class="help-step"><strong>Android / Chrome:</strong> abre o link → menu ⋮ → <strong>Instalar app</strong> ou <strong>Adicionar ao ecrã principal</strong>.</div><div class="help-step"><strong>iPhone / Safari:</strong> abre o link → <strong>Partilhar</strong> → <strong>Adicionar ao ecrã principal</strong>.</div></div><div class="flex"><button type="button" class="secondary-btn" onclick="closePeopleModal()">Fechar</button><button type="button" class="primary-btn" onclick="copyText(document.getElementById('share-text').value,'Texto de partilha copiado.')">Copiar texto</button></div>`);}
-function openFeedbackBox(){const ctx=state?`Clube: ${state.clubName} · Época ${state.season} · Jornada ${Math.min(state.round||1,TOTAL_LEAGUE_ROUNDS)} · Divisão ${state.division}`:"Sem carreira aberta";const text=`Feedback Retro Futsal Manager V1.42 — Pessoas\n${ctx}\nTelemóvel/browser: ${navigator.userAgent}\n\nO que aconteceu / sugestão:\n`;openPeopleModal(`<div class="panel-title">💬 Feedback para o Diogo</div><p class="muted" style="font-size:12px;line-height:1.45">Escreve na caixa e copia. A versão e o contexto da carreira já vão incluídos.</p><textarea id="feedback-text" class="feedback-box">${esc(text)}</textarea><div class="flex" style="margin-top:10px"><button type="button" class="secondary-btn" onclick="closePeopleModal()">Fechar</button><button type="button" class="primary-btn" onclick="copyText(document.getElementById('feedback-text').value,'Feedback copiado. Cola no grupo da tropa.')">Copiar feedback</button></div>`);}
+async function shareGame(){const url=location.href.split("#")[0];const text=`Retro Futsal Manager V1.42.1 — Clube organizado ⚽\nUm manager de futsal retro para telemóvel: táticas, quartetos, academia, balneário, rivalidades e museu do clube.\nJoga aqui: ${url}\nPara instalar: Android/Chrome → menu ⋮ → Instalar app/Adicionar ao ecrã principal. iPhone/Safari → Partilhar → Adicionar ao ecrã principal.`;if(navigator.share){try{await navigator.share({title:"Retro Futsal Manager V1.42.1",text});return;}catch(e){if(e?.name==="AbortError")return;}}openPeopleModal(`<div class="panel-title">📲 Partilhar / instalar</div><p style="line-height:1.5">Envia este texto à tropa. A carreira de cada um fica guardada no próprio telemóvel.</p><textarea id="share-text" class="feedback-box" readonly>${esc(text)}</textarea><div class="help-steps"><div class="help-step"><strong>Android / Chrome:</strong> abre o link → menu ⋮ → <strong>Instalar app</strong> ou <strong>Adicionar ao ecrã principal</strong>.</div><div class="help-step"><strong>iPhone / Safari:</strong> abre o link → <strong>Partilhar</strong> → <strong>Adicionar ao ecrã principal</strong>.</div></div><div class="flex"><button type="button" class="secondary-btn" onclick="closePeopleModal()">Fechar</button><button type="button" class="primary-btn" onclick="copyText(document.getElementById('share-text').value,'Texto de partilha copiado.')">Copiar texto</button></div>`);}
+function openFeedbackBox(){const ctx=state?`Clube: ${state.clubName} · Época ${state.season} · Jornada ${Math.min(state.round||1,TOTAL_LEAGUE_ROUNDS)} · Divisão ${state.division}`:"Sem carreira aberta";const text=`Feedback Retro Futsal Manager V1.42.1 — Clube organizado\n${ctx}\nTelemóvel/browser: ${navigator.userAgent}\n\nO que aconteceu / sugestão:\n`;openPeopleModal(`<div class="panel-title">💬 Feedback para o Diogo</div><p class="muted" style="font-size:12px;line-height:1.45">Escreve na caixa e copia. A versão e o contexto da carreira já vão incluídos.</p><textarea id="feedback-text" class="feedback-box">${esc(text)}</textarea><div class="flex" style="margin-top:10px"><button type="button" class="secondary-btn" onclick="closePeopleModal()">Fechar</button><button type="button" class="primary-btn" onclick="copyText(document.getElementById('feedback-text').value,'Feedback copiado. Cola no grupo da tropa.')">Copiar feedback</button></div>`);}
 
 /* Negociação simples nas compras */
-function negotiateCandidate(i){ensureScoutCandidates();const p=state.scoutCandidates[i];if(!p)return;ensurePeopleState(state);const negKey=`${state.season}-${state.round}`;if(state.people.negotiationKey!==negKey){state.people.negotiationKey=negKey;state.people.negotiationsThisRound=0;}if((state.people.negotiationsThisRound||0)>=3){alert("Já fizeste 3 negociações nesta jornada. Volta a negociar na próxima.");return;}if(p.negotiation?.status==="counter"){alert(`O clube vendedor já contrapropôs ${money(p.negotiation.counter)}. Podes aceitar esse valor ou contratar pelo preço normal.`);return;}if(p.negotiation?.status==="rejected"){alert("Este clube já recusou negociar. Podes contratar pelo preço pedido ou escolher outro jogador.");return;}state.people.negotiationsThisRound=(state.people.negotiationsThisRound||0)+1;const ask=p.value||valueOf(p);const offer=Math.max(1000,Math.round(ask*0.90/500)*500);if(!confirm(`Oferecer ${money(offer)} por ${p.name} (preço pedido ${money(ask)})?`))return;let chance=0.38+(state.scoutLevel||1)*0.06+staffLevel("assistant")*0.03;if(p.scouted)chance+=0.06;if(validTrait(p)==="estrela")chance-=0.05;if(validTrait(p)==="trabalhador")chance+=0.04;chance=clamp(chance,0.25,0.72);const roll=Math.random();if(roll<chance){p.negotiation={status:"counter",offer,counter:offer};addInboxMessage({type:"info",title:`💬 Negociação aceite: ${p.name}`,body:`O clube vendedor aceitou <strong>${money(offer)}</strong> por <strong>${esc(p.name)}</strong>. Confirma a contratação no Mercado/Olheiros.`});alert(`Aceitaram ${money(offer)} por ${p.name}.`);}else if(roll<chance+0.34){const counter=Math.max(offer+500,Math.round(ask*0.96/500)*500);p.negotiation={status:"counter",offer,counter};addInboxMessage({type:"info",title:`💬 Contraproposta por ${p.name}`,body:`Ofereceste <strong>${money(offer)}</strong>; o clube vendedor pede <strong>${money(counter)}</strong> (preço inicial ${money(ask)}).`});alert(`Contraproposta: ${money(counter)} por ${p.name}.`);}else{p.negotiation={status:"rejected",offer,counter:null};addInboxMessage({type:"info",title:`❌ Negociação recusada: ${p.name}`,body:`O clube vendedor recusou os <strong>${money(offer)}</strong> e mantém o preço de <strong>${money(ask)}</strong>.`});alert("Recusaram negociar. O preço pedido mantém-se.");}saveGame();renderMarket();renderScouts();renderDashboard();}
+function negotiateCandidate(i){ensureScoutCandidates();const p=state.scoutCandidates[i];if(!p)return;ensurePeopleState(state);const negKey=`${state.season}-${state.round}`;if(state.people.negotiationKey!==negKey){state.people.negotiationKey=negKey;state.people.negotiationsThisRound=0;}if((state.people.negotiationsThisRound||0)>=3){alert("Já fizeste 3 negociações nesta jornada. Volta a negociar na próxima.");return;}if(p.negotiation?.status==="counter"){alert(`O clube vendedor já contrapropôs ${money(p.negotiation.counter)}. Podes aceitar esse valor ou contratar pelo preço normal.`);return;}if(p.negotiation?.status==="rejected"){alert("Este clube já recusou negociar. Podes contratar pelo preço pedido ou escolher outro jogador.");return;}state.people.negotiationsThisRound=(state.people.negotiationsThisRound||0)+1;const ask=p.value||valueOf(p);const offer=Math.max(1000,Math.round(ask*0.90/500)*500);if(!confirm(`Oferecer ${money(offer)} por ${p.name} (preço pedido ${money(ask)})?`))return;let chance=0.38+technicalLevel("scout")*0.05+technicalLevel("assistant")*0.02;if(p.scouted)chance+=0.06;if(validTrait(p)==="estrela")chance-=0.05;if(validTrait(p)==="trabalhador")chance+=0.04;chance=clamp(chance,0.25,0.72);const roll=Math.random();if(roll<chance){p.negotiation={status:"counter",offer,counter:offer};addInboxMessage({type:"info",title:`💬 Negociação aceite: ${p.name}`,body:`O clube vendedor aceitou <strong>${money(offer)}</strong> por <strong>${esc(p.name)}</strong>. Confirma a contratação no Mercado/Olheiros.`});alert(`Aceitaram ${money(offer)} por ${p.name}.`);}else if(roll<chance+0.34){const counter=Math.max(offer+500,Math.round(ask*0.96/500)*500);p.negotiation={status:"counter",offer,counter};addInboxMessage({type:"info",title:`💬 Contraproposta por ${p.name}`,body:`Ofereceste <strong>${money(offer)}</strong>; o clube vendedor pede <strong>${money(counter)}</strong> (preço inicial ${money(ask)}).`});alert(`Contraproposta: ${money(counter)} por ${p.name}.`);}else{p.negotiation={status:"rejected",offer,counter:null};addInboxMessage({type:"info",title:`❌ Negociação recusada: ${p.name}`,body:`O clube vendedor recusou os <strong>${money(offer)}</strong> e mantém o preço de <strong>${money(ask)}</strong>.`});alert("Recusaram negociar. O preço pedido mantém-se.");}saveGame();renderMarket();renderScouts();renderDashboard();}
 
 /* Conquistas V1.42 */
 ACHIEVEMENTS.push(
  {id:"people_event_1",icon:"🧑‍🤝‍🧑",title:"Mão no balneário",desc:"Resolve o primeiro evento de pessoas do clube.",xp:15,budget:2500,test:(ctx,t)=>ensureAchievementState(t).peopleEvents>=1,progress:t=>[Math.min(1,ensureAchievementState(t).peopleEvents),1]},
  {id:"people_event_5",icon:"🗣️",title:"Líder de balneário",desc:"Resolve 5 eventos de pessoas do clube.",xp:30,budget:7500,test:(ctx,t)=>ensureAchievementState(t).peopleEvents>=5,progress:t=>[Math.min(5,ensureAchievementState(t).peopleEvents),5]},
- {id:"staff_team",icon:"🧠",title:"Equipa técnica",desc:"Adjunto e fisioterapeuta nível 2 e olheiro-chefe nível 2.",xp:30,budget:7500,test:(ctx,t)=>staffLevel("assistant",t)>=2&&staffLevel("physio",t)>=2&&(t.scoutLevel||1)>=2,progress:t=>[Math.min(2,staffLevel("assistant",t))+Math.min(2,staffLevel("physio",t))+Math.min(2,t.scoutLevel||1),6]},
+ {id:"staff_team",icon:"🧠",title:"Equipa técnica",desc:"Adjunto, preparador físico/fisioterapeuta e olheiro-chefe nível 2.",xp:30,budget:7500,test:(ctx,t)=>technicalLevel("assistant",t)>=2&&technicalLevel("physio",t)>=2&&technicalLevel("scout",t)>=2,progress:t=>[Math.min(2,technicalLevel("assistant",t))+Math.min(2,technicalLevel("physio",t))+Math.min(2,technicalLevel("scout",t)),6]},
  {id:"facilities_home",icon:"🏟️",title:"Casa a crescer",desc:"Academia, ginásio e pavilhão pelo menos nível 1.",xp:30,budget:10000,test:(ctx,t)=>facilityLevel("academy",t)>=1&&facilityLevel("gym",t)>=1&&facilityLevel("arena",t)>=1,progress:t=>[Math.min(1,facilityLevel("academy",t))+Math.min(1,facilityLevel("gym",t))+Math.min(1,facilityLevel("arena",t)),3]},
  {id:"injury_comeback",icon:"💪",title:"Regresso forte",desc:"Um jogador recupera de lesão e volta a estar disponível.",xp:15,budget:2500,test:(ctx,t)=>ensureAchievementState(t).injuryComebacks>=1,progress:t=>[Math.min(1,ensureAchievementState(t).injuryComebacks),1]},
  {id:"derby_win",icon:"⚔️",title:"Derby é nosso",desc:"Vence um confronto com rivalidade de pelo menos 30/100.",xp:30,budget:7500,test:(ctx,t)=>ensureAchievementState(t).derbyWins>=1,progress:t=>[Math.min(1,ensureAchievementState(t).derbyWins),1]}
