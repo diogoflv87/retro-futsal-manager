@@ -1,4 +1,4 @@
-RETRO FUTSAL MANAGER — V1.41.2
+RETRO FUTSAL MANAGER — V1.42 — PESSOAS
 
 Ficheiros da versão PWA. Para publicar no GitHub/Vercel, coloca TODOS estes ficheiros na raiz do repositório, substituindo os ficheiros com o mesmo nome:
 - index.html
@@ -7,37 +7,53 @@ Ficheiros da versão PWA. Para publicar no GitHub/Vercel, coloca TODOS estes fic
 - retro-futsal-icon-192.png
 - retro-futsal-icon-512.png
 
-O site deve servir por HTTPS para permitir a instalação PWA. Depois do commit, aguarda que o Vercel termine o deployment. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.41.2.
+O site deve servir por HTTPS para permitir a instalação PWA. Depois do commit, aguarda que o Vercel termine o deployment. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.42.
 
-NOVIDADES V1.41.2 — CAMPO
-- Bolas paradas ensaiadas: escolhe a jogada principal na preparação do jogo, no Plantel ou no desconto/intervalo.
-  - 🚩 Canto curto + remate do ala.
-  - 🎯 Livre lateral para o pivot rodar.
-  - ↗️ Cruzamento ao segundo poste.
-- Cada jogada tem nível 0–3. Treina “Bolas paradas ensaiadas” no separador Treino para subir o nível da jogada escolhida.
-- Durante o jogo, algumas ocasiões nascem da jogada ensaiada e o comentário diz isso. Se repetires a mesma jogada muitas vezes, o adversário adapta-se e o efeito cai; varia no desconto ou ao intervalo.
-- Funções por jogador no 5 inicial e na ficha de cada atleta: GR lançador/muralha, fixo construtor/marcador, ala desequilibrador/corredor, pivot de referência/móvel ou equilibrado.
-- A função rende mais quando combina com os atributos fortes do jogador e influencia força da equipa, quem remata e quem assiste.
-- Quartetos com química: o quarteto de campo ganha química ao jogar junto, mais nas vitórias. Guarda o quarteto atual no Plantel e volta a usá-lo com um toque.
-- Timeout com instruções: um desconto por parte. No desconto ou ao intervalo escolhe Acalmar, Pressionar, Segurar bola ou Atacar o pivot; o efeito dura cerca de 6 minutos.
-- Relatório do treinador passa a falar de bolas paradas e da química do quarteto, e pode sugerir treino de bolas paradas.
-- Duas conquistas novas: “Jogada ensaiada” e “Quarteto entrosado”.
+NOVIDADES V1.42 — PESSOAS, MEMÓRIA E RIVALIDADE
+- Traços de personalidade nas cartas, academia, mercado/olheiros e ficha do jogador: Líder, Frio, Trabalhador, Explosivo, Estrela, Promessa tímida, Resiliente e Competitivo. Efeitos pequenos em treino, moral, pressão e disciplina.
+- Nova área “Pessoas do clube” no separador Clube.
+- Eventos com escolha fora de campo: balneário, imprensa, adeptos, direção, jovem a pedir minutos, veterano e jogador insatisfeito. Aparecem com frequência controlada depois dos jogos, não bloqueiam a época e guardam histórico.
+- Promessas de minutos/oportunidade são lembradas no jogo seguinte.
+- Staff simples, sem salários nem contratos complexos:
+  - Treinador adjunto nível 0–3: treino mais eficaz e bolas paradas mais rápidas no nível 3.
+  - Fisioterapeuta nível 0–3: melhor recuperação e menor risco de lesão/recaída.
+  - Olheiro-chefe: reaproveita o sistema de olheiros já existente.
+- Instalações simples nível 0–3, melhoráveis com orçamento:
+  - Academia: jovens mais preparados e evolução ligeiramente melhor.
+  - Ginásio/recuperação: mais recuperação e menor risco de recaída.
+  - Pavilhão: bilheteira simples nos jogos em casa, maior em derbies.
+- Lesões com história: tipo, gravidade, estimativa de jogos fora e plano de recuperação — cautela, normal ou forçar regresso com risco claro de recaída.
+- Adversários com identidade persistente: treinador rival, jogador-chave, estilo, histórico de confrontos e nível de rivalidade.
+- Derbies com rivalidade 30+/100 pesam um pouco mais na confiança e aparecem no relatório pré-jogo, comentário inicial, manchetes e relatório do treinador.
+- Museu e recordes em Estatísticas: troféus/subidas, maior vitória registada, melhor época registada, melhor marcador/assistências/jogos do plantel, lendas, rivalidades e momentos especiais.
+- Mercado mais vivo sem duplicar economia:
+  - Propostas tendem a visar jogadores em destaque e mostram o traço/postura do atleta.
+  - Contraproposta pode ser aceite, gerar uma proposta melhorada uma vez ou ser recusada.
+  - Nas compras, botão “Negociar” oferece -10%; o vendedor pode aceitar, contrapropor ou recusar.
+- Comentário/manchetes contextuais ligados a traços, rivalidade, academia, confiança e recordes.
+- Seis conquistas novas: Mão no balneário, Líder de balneário, Equipa técnica, Casa a crescer, Regresso forte e Derby é nosso.
+- Preparação para partilhar:
+  - Guia “Como jogar” de 60 segundos na primeira abertura e sempre disponível.
+  - Botão Partilhar/instalar com texto para a tropa e instruções Android/iPhone.
+  - Botão Feedback com versão e contexto da carreira prontos a copiar.
 
 COMPATIBILIDADE
-- As carreiras guardadas da V1.40 continuam a abrir.
-- Ao abrir uma carreira antiga, os jogadores recebem função automática pelos atributos, as bolas paradas começam no nível 0 e a química dos quartetos começa a contar a partir daí.
-- Antes de testar a sério, exporta uma cópia da carreira atual assim que ela abrir na V1.41.2.
+- As carreiras guardadas da V1.41.2 e anteriores continuam a abrir.
+- Jogadores antigos recebem traço determinístico; lesões existentes recebem tipo/gravidade/plano.
+- Rivalidades e museu são migrados apenas a partir de resultados, Taça, épocas e conquistas já registados. Não são inventados recordes sem prova no save.
+- Staff e instalações começam no nível base, exceto o olheiro-chefe, que mantém o nível de olheiros já existente.
+- Antes de testar a sério, exporta uma cópia da carreira atual assim que ela abrir na V1.42.
+- O escudo centrado e os ícones instalados da V1.41.2 foram mantidos.
 
 TESTE RÁPIDO
-1. Abre a carreira atual e confirma plantel, orçamento, época e jornada.
-2. No Plantel, vê a área “Campo”: escolhe a bola parada, ajusta funções do 5 inicial e guarda o quarteto atual.
-3. No Treino, escolhe “Bolas paradas ensaiadas” e confirma o progresso/nível da jogada.
-4. Na preparação do jogo, confirma a bola parada e a química do quarteto.
-5. Joga uma partida: repara no alerta de campo, nas ocasiões de bola parada e usa o desconto para dar uma instrução.
-6. No resumo pós-jogo, confirma golos/usos de bola parada, química do quarteto e o relatório do treinador.
+1. Abre a carreira atual e confirma plantel, orçamento, época, jornada e o guia inicial.
+2. No Plantel, abre uma carta e confirma o traço de personalidade.
+3. No Clube, vê “Pessoas do clube”: staff, instalações, departamento médico e rivalidade principal.
+4. Joga uma partida e confirma comentário inicial de memória/rivalidade, relatório do treinador e possível evento de balneário.
+5. Se aparecer evento, escolhe uma resposta e confirma moral/confiança/orçamento/XP.
+6. Em Estatísticas, vê Museu e recordes, lendas, rivalidades e momentos especiais.
+7. No Mercado, usa “Negociar” num jogador e confirma aceitar/contraproposta/recusa.
+8. Usa Partilhar/instalar e Feedback para confirmar o texto pronto a enviar à tropa.
 
-
-V1.41.2 — Identidade: logótipo do ecrã inicial centrado e novo ícone instalado com o escudo completo Retro Futsal Manager. Sem alterações às regras nem às carreiras guardadas.
-
-
-V1.41.2 — Centragem: o escudo estava deslocado dentro da própria imagem; foi recortado e centrado matematicamente no logótipo inicial, no ícone pequeno do topo e no ícone instalado. Sem alterações às regras nem às carreiras guardadas.
+FORA DESTA VERSÃO
+- Supertaça/Europa, modo Família completo, álbum completo, editor do clube, desafios, liga partilhada, empréstimos, agentes, salários e contratos complexos ficam para versões seguintes.
