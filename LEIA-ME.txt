@@ -1,4 +1,4 @@
-RETRO FUTSAL MANAGER — V1.42.1 — CLUBE ORGANIZADO
+RETRO FUTSAL MANAGER — V1.42.2 — TUDO NO SÍTIO
 
 Ficheiros da versão PWA. Para publicar no GitHub/Vercel, coloca TODOS estes ficheiros na raiz do repositório, substituindo os ficheiros com o mesmo nome:
 - index.html
@@ -7,55 +7,59 @@ Ficheiros da versão PWA. Para publicar no GitHub/Vercel, coloca TODOS estes fic
 - retro-futsal-icon-192.png
 - retro-futsal-icon-512.png
 
-O site deve servir por HTTPS para permitir a instalação PWA. Depois do commit, aguarda que o Vercel termine o deployment. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.42.1.
+O site deve servir por HTTPS para permitir a instalação PWA. Depois do commit, aguarda que o Vercel termine o deployment. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.42.2.
 
 O QUE MUDA
-1. EQUIPA TÉCNICA UNIFICADA
-- As antigas competências do treinador e o staff do clube deixaram de ser dois sistemas duplicados.
-- Há agora uma só Equipa Técnica em Clube → Treinador, com cinco cargos, cada um com uma única progressão de nível 0–5:
-  - Treinador adjunto
-  - Preparador físico / fisioterapeuta
-  - Motivador
-  - Olheiro-chefe (o departamento base começa no nível 1)
-  - Gestor financeiro
-- Cada nível seguinte pode ser pago de duas maneiras: 1 ponto de treinador OU orçamento.
-- Preços em orçamento para os níveis 1–5: 25.000 € / 45.000 € / 75.000 € / 120.000 € / 180.000 €.
-- Os efeitos de treino, bolas paradas, recuperação, lesões/recaídas, moral, observação/negociação e finanças leem apenas o nível unificado. Não há bónus escondidos a somar dos dois sistemas antigos.
-- As instalações (Academia, Ginásio/recuperação e Pavilhão) continuam separadas em Clube → Pessoas, com os preços anteriores.
+1. PLANTEL DIRETO NAS CARTAS
+- O Plantel abre logo nas cartas e filtros, sem capitão, bolas paradas, funções e quartetos a bloquear o caminho.
+- No topo fica só um resumo curto com capitão, bola parada, química e atalhos para Treino → Campo/Liderança.
+- Novo filtro Transferíveis (e Saída acordada), junto à posição e ordenação.
+- Jogadores transferíveis têm faixa bem visível TRANSFERÍVEL na carta, com preço pedido. Saídas acordadas mostram ⏳ SAÍDA ACORDADA.
+- A lista duplicada do fundo do Plantel foi removida. Preço pedido, marcar/retirar transferível e venda direta a 75% ficam no detalhe do jogador, ao tocar na carta.
 
-2. CLUBE POR SUBMENUS
-- O separador Clube já não é um scroll gigante. Tem uma barra fixa de fácil acesso:
-  Resumo · Pessoas · Academia · Correio · Treinador
-- Resumo: dados do clube, alertas importantes, próximo compromisso, objetivo, confiança, manchetes e ferramentas.
-- Pessoas: eventos de balneário, resumo/link da Equipa Técnica, instalações, departamento médico e rivalidade principal.
-- Academia: escolha 1 de 3 jovens e estado da escolha da época.
-- Correio: mensagens, propostas e relatórios.
-- Treinador: perfil, nível/XP/pontos, Equipa Técnica completa e guardar/exportar/trocar carreira.
-- Os submenus mostram avisos quando há evento pendente, lesões, escolha da academia, correio por ler ou pontos de treinador disponíveis.
-- Só a área escolhida fica visível; a escolha é lembrada durante a sessão.
+2. TREINO POR SUBMENUS
+- Treino tem agora barra fixa: Sessão · Campo · Liderança.
+- Sessão: sugestão do relatório, foco, intensidade, desenvolvimento individual, realizar treino, resultado e evoluções.
+- Campo: bola parada principal/níveis, funções do 5 inicial e quartetos/química.
+- Liderança: capitão e vice-capitão.
+- Só a área escolhida fica visível e a escolha é lembrada durante a sessão. Atalhos do Plantel e do relatório abrem no submenu certo.
 
-3. O QUE FICA IGUAL
-- O Feedback continua exatamente como estava: escrever, copiar e colar no grupo. Só o texto da versão foi atualizado.
-- Escudo centrado e ícones instalados mantidos.
-- Sem salários, contratos complexos, agentes, empréstimos ou packs pagos.
-- A V1.43 — Mundo não faz parte desta versão.
+3. MERCADO SÓ PARA CONTRATAR
+- O Mercado já não repete o teu plantel no fundo nem despeja todos os nomes no topo.
+- Fica só um resumo curto com número de jogadores/transferíveis e atalho para Plantel → Transferíveis.
+- Pesquisa, filtros, janela, observar, negociar e contratar continuam iguais.
+- Cartas em observação têm marcador 🔎 EM OBSERVAÇÃO e borda destacada; depois do relatório mostram ✅ OBSERVADO. Sem filtro extra, porque os Olheiros estão logo ao lado.
+
+4. MISSÕES PAGAS DOS OLHEIROS
+- Em Olheiros, “Nova missão” permite procurar jogadores com características escolhidas, em vez de esperar só pela fornada aleatória.
+- Atalhos: Jovem promessa, Finalizador, Muralha, Criador, Velocista e Líder.
+- Critérios: posição, idade/perfil, característica principal, preço máximo e campeonato.
+- Custo mostrado antes de confirmar: missão simples desde 5.000 €; pedidos mais específicos, jovens, de elite ou com teto baixo custam mais.
+- Só uma missão ativa de cada vez. Os resultados chegam após a próxima jornada da Liga concluída; se a época fechar entretanto, chegam no arranque da época seguinte.
+- Traz 3–5 candidatos marcados 🎯 Resultado da missão em Mercado e Olheiros. Nível mais alto do olheiro-chefe traz mais candidatos e melhor correspondência/qualidade, sem garantir jogadores perfeitos.
+- Candidatos da missão podem ser observados, negociados e contratados normalmente. A Nova fornada continua disponível.
+
+5. RETORTA
+- A equipa da 3.ª Divisão que estava como “Retira” passa a chamar-se corretamente “Retorta”.
+- Carreiras guardadas são migradas: plantel de equipas, calendário, resultados, Taça, correio, manchetes, rivalidades, museu e histórico passam a usar Retorta. Palavras como “retirar/retirado” não são alteradas.
+
+O QUE FICA IGUAL
+- Equipa Técnica unificada, preços e devoluções da V1.42.1; Clube por submenus; traços/eventos/instalações/lesões/rivalidades/museu; negociação; bolas paradas/funções/quartetos/timeouts; academia/confiança/manchetes; conquistas; guia/partilha/feedback.
+- Feedback continua escrever, copiar e colar. Só o texto da versão foi atualizado.
+- Escudo centrado e ícones instalados mantidos byte a byte.
+- Sem salários, contratos complexos, agentes, empréstimos ou packs pagos. A V1.43 — Mundo não faz parte desta versão.
 
 MIGRAÇÃO DAS CARREIRAS
-- Carreiras da V1.42 e anteriores continuam a abrir.
-- Em cada cargo duplicado, o nível unificado fica pelo menos no nível mais alto que já tinhas num dos sistemas antigos.
-- Se tinhas investido nos dois sistemas no mesmo cargo, o investimento duplicado é convertido e devolvido em pontos de treinador, uma única vez.
-  Exemplo: adjunto 1 nas competências + adjunto 1 no staff passa a adjunto 1/5 e devolve 1 ponto. O mesmo acontece com preparador físico/fisioterapeuta.
-  No olheiro, o departamento base nível 1 não conta como investimento; olheiro-chefe 2 com competência Olheiro 0 passa a 2/5 sem devolução.
-- Nível/XP do treinador e orçamento são preservados, exceto a devolução explícita de pontos acima.
-- Reabrir, guardar ou importar a carreira migrada não volta a devolver pontos.
-- Antes de testar a sério, exporta uma cópia da carreira assim que ela abrir na V1.42.1, em Clube → Treinador → Exportar carreira.
+- Carreiras da V1.42.1 e anteriores continuam a abrir, incluindo transferíveis, saídas acordadas, jogadores observados/relatados e Equipa Técnica.
+- Missões ativas guardadas/exportadas sobrevivem à importação e não são cobradas nem entregues duas vezes.
+- Antes de testar a sério, exporta uma cópia da carreira assim que ela abrir na V1.42.2, em Clube → Treinador → Exportar carreira.
 
 TESTE RÁPIDO NO TELEMÓVEL
-1. Abre a carreira atual e confirma clube, orçamento, época, jornada e a mensagem de migração no Correio.
-2. No Clube, confirma que abre no Resumo e que os cinco submenus estão visíveis sem scroll gigante.
-3. Vai a Clube → Treinador e confirma os cinco cargos da Equipa Técnica, níveis migrados e pontos devolvidos.
-4. Confirma os dois botões de melhoria: 1 ponto ou orçamento. Não precisas de gastar se não quiseres.
-5. Vai a Pessoas, Academia e Correio pelos submenus e confirma eventos/lesões, jovens e mensagens.
-6. Joga uma partida e confirma que relatório, evento e alertas continuam a aparecer no sítio certo.
-7. Em Olheiros, confirma o nível do olheiro-chefe e os botões de melhoria por ponto/orçamento.
-8. Confirma Feedback e Partilhar/instalar com texto V1.42.1.
+1. Abre a carreira atual e confirma V1.42.2, clube, orçamento, época e jornada. Exporta backup.
+2. Plantel: confirma que abre nas cartas; testa filtro Transferíveis; toca numa carta e confirma preço pedido, marcar/retirar e venda direta no detalhe.
+3. Treino: alterna Sessão · Campo · Liderança e confirma sessão, bola parada/funções/quartetos e capitão/vice.
+4. Mercado: confirma que não há plantel duplicado; mete um jogador em observação e confirma 🔎 EM OBSERVAÇÃO na carta.
+5. Olheiros: cria uma missão simples e confirma custo, confirmação e resumo da missão ativa. Joga a jornada seguinte e confirma 3–5 resultados 🎯.
+6. Confirma Retorta na classificação/calendário/histórico, se a tua carreira já a tiver encontrado.
+7. Joga uma partida e confirma relatório, correio e alertas.
+8. Confirma Feedback e Partilhar/instalar com texto V1.42.2.
