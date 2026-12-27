@@ -1,4 +1,4 @@
-RETRO FUTSAL MANAGER — V1.42.2 — TUDO NO SÍTIO
+RETRO FUTSAL MANAGER — V1.42.3 — NOVA CARA
 
 Ficheiros da versão PWA. Para publicar no GitHub/Vercel, coloca TODOS estes ficheiros na raiz do repositório, substituindo os ficheiros com o mesmo nome:
 - index.html
@@ -7,59 +7,51 @@ Ficheiros da versão PWA. Para publicar no GitHub/Vercel, coloca TODOS estes fic
 - retro-futsal-icon-192.png
 - retro-futsal-icon-512.png
 
-O site deve servir por HTTPS para permitir a instalação PWA. Depois do commit, aguarda que o Vercel termine o deployment. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.42.2.
+O site deve servir por HTTPS para permitir a instalação PWA. Depois do commit, aguarda que o Vercel termine o deployment. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.42.3.
 
-O QUE MUDA
-1. PLANTEL DIRETO NAS CARTAS
-- O Plantel abre logo nas cartas e filtros, sem capitão, bolas paradas, funções e quartetos a bloquear o caminho.
-- No topo fica só um resumo curto com capitão, bola parada, química e atalhos para Treino → Campo/Liderança.
-- Novo filtro Transferíveis (e Saída acordada), junto à posição e ordenação.
-- Jogadores transferíveis têm faixa bem visível TRANSFERÍVEL na carta, com preço pedido. Saídas acordadas mostram ⏳ SAÍDA ACORDADA.
-- A lista duplicada do fundo do Plantel foi removida. Preço pedido, marcar/retirar transferível e venda direta a 75% ficam no detalhe do jogador, ao tocar na carta.
+O QUE MUDA — SÓ VISUAL
+1. RETRATOS HÍBRIDOS (ESTILO C)
+- Os jogadores deixam de ser pixels 16×16 e passam a retratos cartoon originais em SVG, combináveis e estáveis: mesmo jogador, mesma cara no Plantel, Mercado, Olheiros, Academia, detalhe, editor, eventos e jogo.
+- Variedade de tons de pele, formas de rosto, penteados/cores, barba/bigode/cavanhaque, fita/óculos/boné, expressões, traço de personalidade e sinais de idade.
+- Camisola nas cores do clube (verde para GR) e número quando conhecido. Sem imagens externas nem personagens copiadas.
+- Treinadores rivais também ganham cara estável.
+- No editor, a pré-visualização atualiza ao vivo e o botão de aleatório muda também a semente do rosto.
 
-2. TREINO POR SUBMENUS
-- Treino tem agora barra fixa: Sessão · Campo · Liderança.
-- Sessão: sugestão do relatório, foco, intensidade, desenvolvimento individual, realizar treino, resultado e evoluções.
-- Campo: bola parada principal/níveis, funções do 5 inicial e quartetos/química.
-- Liderança: capitão e vice-capitão.
-- Só a área escolhida fica visível e a escolha é lembrada durante a sessão. Atalhos do Plantel e do relatório abrem no submenu certo.
+2. CARTAS DE COLECIONADOR
+- Retrato em destaque, moldura/fundo por raridade, OVR/posição/número/nome, função, traço e barras compactas VEL/REM/PAS/DRI/DEF/FIS.
+- Faixas de estado continuam óbvias: TRANSFERÍVEL, SAÍDA ACORDADA, EM OBSERVAÇÃO/OBSERVADO, resultado de missão, lesão e capitão.
+- Detalhe do jogador com retrato grande e aspeto de dossiê.
 
-3. MERCADO SÓ PARA CONTRATAR
-- O Mercado já não repete o teu plantel no fundo nem despeja todos os nomes no topo.
-- Fica só um resumo curto com número de jogadores/transferíveis e atalho para Plantel → Transferíveis.
-- Pesquisa, filtros, janela, observar, negociar e contratar continuam iguais.
-- Cartas em observação têm marcador 🔎 EM OBSERVAÇÃO e borda destacada; depois do relatório mostram ✅ OBSERVADO. Sem filtro extra, porque os Olheiros estão logo ao lado.
+3. NAVEGAÇÃO E CABEÇALHO
+- No telemóvel: barra inferior Clube · Plantel · Jogo · Mercado · Mais, com ícones próprios, estado ativo, badges e margem segura.
+- “Mais” abre Treino, Liga, Calendário, Olheiros, Estatísticas e Ajuda, mais conforto visual: tamanho do texto e reduzir animações (guardado no aparelho).
+- Cabeçalho compacto com escudo da família, clube, época/divisão, orçamento e próximo jogo. No computador mantém-se a navegação de topo.
 
-4. MISSÕES PAGAS DOS OLHEIROS
-- Em Olheiros, “Nova missão” permite procurar jogadores com características escolhidas, em vez de esperar só pela fornada aleatória.
-- Atalhos: Jovem promessa, Finalizador, Muralha, Criador, Velocista e Líder.
-- Critérios: posição, idade/perfil, característica principal, preço máximo e campeonato.
-- Custo mostrado antes de confirmar: missão simples desde 5.000 €; pedidos mais específicos, jovens, de elite ou com teto baixo custam mais.
-- Só uma missão ativa de cada vez. Os resultados chegam após a próxima jornada da Liga concluída; se a época fechar entretanto, chegam no arranque da época seguinte.
-- Traz 3–5 candidatos marcados 🎯 Resultado da missão em Mercado e Olheiros. Nível mais alto do olheiro-chefe traz mais candidatos e melhor correspondência/qualidade, sem garantir jogadores perfeitos.
-- Candidatos da missão podem ser observados, negociados e contratados normalmente. A Nova fornada continua disponível.
+4. DIA DE JOGO E APRESENTAÇÃO DO JOGO
+- Clube abre com poster do próximo jogo: escudos gerados dos dois clubes, cara do treinador rival, competição/jornada/casa-fora, forma real registada (sem inventar resultados), objetivo, confiança, alertas e botão grande.
+- No jogo: scorebug estilo TV com escudos, resultado, minuto/parte, competição e faltas; cartões de golo com retrato do marcador quando conhecido; flash curto de golo respeitando reduzir animações/prefers-reduced-motion.
+- Resumo pós-jogo e relatório do treinador com apresentação reforçada. Motor, eventos, controlos, timeouts e táticas ficam exatamente iguais.
 
-5. RETORTA
-- A equipa da 3.ª Divisão que estava como “Retira” passa a chamar-se corretamente “Retorta”.
-- Carreiras guardadas são migradas: plantel de equipas, calendário, resultados, Taça, correio, manchetes, rivalidades, museu e histórico passam a usar Retorta. Palavras como “retirar/retirado” não são alteradas.
+5. ESCUDOS GERADOS E POLIMENTO
+- Escudos SVG originais e determinísticos para o teu clube (cores/iniciais escolhidas) e adversários, com formas/padrões/cores variados e leitura em tamanho pequeno.
+- Usados no poster, classificação, calendário, jogo e rivalidades/museu. O escudo da família continua a ser a identidade do jogo no início/cabeçalho; sem logótipos reais.
+- Liga com zonas de subida/descida e forma registada; dossiês de olheiros/missões e museu/armário de troféus mais cuidados; tipografia, botões e painéis consistentes.
 
 O QUE FICA IGUAL
-- Equipa Técnica unificada, preços e devoluções da V1.42.1; Clube por submenus; traços/eventos/instalações/lesões/rivalidades/museu; negociação; bolas paradas/funções/quartetos/timeouts; academia/confiança/manchetes; conquistas; guia/partilha/feedback.
-- Feedback continua escrever, copiar e colar. Só o texto da versão foi atualizado.
+- Sem regras, equilíbrio ou economia novas. Equipa Técnica unificada, submenus Clube/Treino, transferíveis no detalhe, observação/missões pagas, Retorta, traços/eventos/instalações/lesões/rivalidades/museu, negociação, bolas paradas/funções/quartetos/timeouts, academia/confiança/manchetes e conquistas preservados.
+- Campo tático, quadro da Taça e divisões vivas/histórico de campeões ficam para a V1.43 — Mundo.
+- Sem salários, contratos complexos, agentes, empréstimos ou packs pagos.
 - Escudo centrado e ícones instalados mantidos byte a byte.
-- Sem salários, contratos complexos, agentes, empréstimos ou packs pagos. A V1.43 — Mundo não faz parte desta versão.
 
 MIGRAÇÃO DAS CARREIRAS
-- Carreiras da V1.42.1 e anteriores continuam a abrir, incluindo transferíveis, saídas acordadas, jogadores observados/relatados e Equipa Técnica.
-- Missões ativas guardadas/exportadas sobrevivem à importação e não são cobradas nem entregues duas vezes.
-- Antes de testar a sério, exporta uma cópia da carreira assim que ela abrir na V1.42.2, em Clube → Treinador → Exportar carreira.
+- Carreiras da V1.42.2 e anteriores continuam a abrir. Estado interno 8.4; cada jogador/candidato/jovem recebe uma semente de rosto estável, guardada na carreira e no export/import.
+- Antes de testar a sério, exporta uma cópia da carreira assim que ela abrir na V1.42.3, em Clube → Treinador → Exportar carreira.
 
 TESTE RÁPIDO NO TELEMÓVEL
-1. Abre a carreira atual e confirma V1.42.2, clube, orçamento, época e jornada. Exporta backup.
-2. Plantel: confirma que abre nas cartas; testa filtro Transferíveis; toca numa carta e confirma preço pedido, marcar/retirar e venda direta no detalhe.
-3. Treino: alterna Sessão · Campo · Liderança e confirma sessão, bola parada/funções/quartetos e capitão/vice.
-4. Mercado: confirma que não há plantel duplicado; mete um jogador em observação e confirma 🔎 EM OBSERVAÇÃO na carta.
-5. Olheiros: cria uma missão simples e confirma custo, confirmação e resumo da missão ativa. Joga a jornada seguinte e confirma 3–5 resultados 🎯.
-6. Confirma Retorta na classificação/calendário/histórico, se a tua carreira já a tiver encontrado.
-7. Joga uma partida e confirma relatório, correio e alertas.
-8. Confirma Feedback e Partilhar/instalar com texto V1.42.2.
+1. Abre a carreira atual e confirma V1.42.3, clube, orçamento, época e jornada. Exporta backup.
+2. Clube: confirma poster do próximo jogo, escudos, treinador rival e botão grande.
+3. Plantel: confirma retratos/cartas/barras; toca num jogador e confirma dossiê; edita o aspeto e testa aleatório.
+4. Barra inferior: Clube · Plantel · Jogo · Mercado · Mais; em Mais abre Treino/Liga/Calendário/Olheiros/Estatísticas/Ajuda e testa Texto/Animações.
+5. Mercado/Olheiros/Academia: confirma caras estáveis e marcadores de observação/missão.
+6. Joga uma partida: confirma scorebug, cartão de golo com cara, timeout e resumo/relatório pós-jogo.
+7. Confirma Feedback e Partilhar/instalar com texto V1.42.3.

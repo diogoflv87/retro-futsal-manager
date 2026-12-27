@@ -1,7 +1,7 @@
 {
   "name": "Retro Futsal Manager",
   "short_name": "Retro Futsal",
-  "description": "Retro Futsal Manager V1.42.2 — Tudo no sítio: Plantel/Treino/Mercado organizados e missões dos olheiros.",
+  "description": "Retro Futsal Manager V1.42.3 — Nova cara: retratos híbridos, cartas, navegação inferior, poster de jogo e escudos gerados.",
   "lang": "pt-PT",
   "start_url": "./index.html",
   "scope": "./",
