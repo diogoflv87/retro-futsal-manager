@@ -1,4 +1,4 @@
-RETRO FUTSAL MANAGER — V1.42.3 — NOVA CARA
+RETRO FUTSAL MANAGER — V1.42.4 — CADA UM NO SEU LUGAR
 
 Ficheiros da versão PWA. Para publicar no GitHub/Vercel, coloca TODOS estes ficheiros na raiz do repositório, substituindo os ficheiros com o mesmo nome:
 - index.html
@@ -7,9 +7,17 @@ Ficheiros da versão PWA. Para publicar no GitHub/Vercel, coloca TODOS estes fic
 - retro-futsal-icon-192.png
 - retro-futsal-icon-512.png
 
-O site deve servir por HTTPS para permitir a instalação PWA. Depois do commit, aguarda que o Vercel termine o deployment. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.42.3.
+O site deve servir por HTTPS para permitir a instalação PWA. Depois do commit, aguarda que o Vercel termine o deployment. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.42.4.
 
-O QUE MUDA — SÓ VISUAL
+O QUE MUDA NESTA VERSÃO — CADA UM NO SEU LUGAR
+1. Barra inferior: Clube · Plantel · Jogo · Treino · Mais. Mercado em Mais, junto aos Olheiros, com alertas preservados.
+2. Escudos gerados mais reconhecíveis pelas cores/padrões/iniciais de cada clube — sem símbolos oficiais copiados.
+3. Equipamento uniforme: todo o plantel/academia usa o mesmo desenho de camisola nas cores do clube; GR com cor própria e o mesmo desenho. Mercado/Olheiros usam kit neutro consistente por competição.
+4. Guarda-redes com atributos próprios REF/AGI/POS/CON/PÉS/FIS em cartas, detalhe, editor, mercado, olheiros, academia, treino, relatório e motor de jogo. Carreiras antigas convertem sem salto de OVR.
+5. Posições secundárias: cartas FIX/ALA etc., familiaridade %, penalização pequena na secundária e maior fora das duas, aviso no pré-jogo, escolha automática sensata e crescimento a jogar/treinar. Editor e detalhe permitem trocar a secundária.
+Estado interno 8.5; carreiras da V1.42.3 e anteriores abrem migradas.
+
+BASE VISUAL DA V1.42.3 — NOVA CARA (mantida)
 1. RETRATOS HÍBRIDOS (ESTILO C)
 - Os jogadores deixam de ser pixels 16×16 e passam a retratos cartoon originais em SVG, combináveis e estáveis: mesmo jogador, mesma cara no Plantel, Mercado, Olheiros, Academia, detalhe, editor, eventos e jogo.
 - Variedade de tons de pele, formas de rosto, penteados/cores, barba/bigode/cavanhaque, fita/óculos/boné, expressões, traço de personalidade e sinais de idade.
@@ -23,8 +31,8 @@ O QUE MUDA — SÓ VISUAL
 - Detalhe do jogador com retrato grande e aspeto de dossiê.
 
 3. NAVEGAÇÃO E CABEÇALHO
-- No telemóvel: barra inferior Clube · Plantel · Jogo · Mercado · Mais, com ícones próprios, estado ativo, badges e margem segura.
-- “Mais” abre Treino, Liga, Calendário, Olheiros, Estatísticas e Ajuda, mais conforto visual: tamanho do texto e reduzir animações (guardado no aparelho).
+- No telemóvel: barra inferior Clube · Plantel · Jogo · Treino · Mais, com ícones próprios, estado ativo, badges e margem segura.
+- “Mais” abre Liga, Calendário, Mercado, Olheiros, Estatísticas e Ajuda, mais conforto visual: tamanho do texto e reduzir animações (guardado no aparelho).
 - Cabeçalho compacto com escudo da família, clube, época/divisão, orçamento e próximo jogo. No computador mantém-se a navegação de topo.
 
 4. DIA DE JOGO E APRESENTAÇÃO DO JOGO
@@ -44,14 +52,14 @@ O QUE FICA IGUAL
 - Escudo centrado e ícones instalados mantidos byte a byte.
 
 MIGRAÇÃO DAS CARREIRAS
-- Carreiras da V1.42.2 e anteriores continuam a abrir. Estado interno 8.4; cada jogador/candidato/jovem recebe uma semente de rosto estável, guardada na carreira e no export/import.
-- Antes de testar a sério, exporta uma cópia da carreira assim que ela abrir na V1.42.3, em Clube → Treinador → Exportar carreira.
+- Carreiras da V1.42.2 e anteriores continuam a abrir. Estado interno 8.5; cada jogador/candidato/jovem recebe uma semente de rosto estável, guardada na carreira e no export/import.
+- Antes de testar a sério, exporta uma cópia da carreira assim que ela abrir na V1.42.4, em Clube → Treinador → Exportar carreira.
 
 TESTE RÁPIDO NO TELEMÓVEL
-1. Abre a carreira atual e confirma V1.42.3, clube, orçamento, época e jornada. Exporta backup.
+1. Abre a carreira atual e confirma V1.42.4, clube, orçamento, época e jornada. Exporta backup.
 2. Clube: confirma poster do próximo jogo, escudos, treinador rival e botão grande.
 3. Plantel: confirma retratos/cartas/barras; toca num jogador e confirma dossiê; edita o aspeto e testa aleatório.
-4. Barra inferior: Clube · Plantel · Jogo · Mercado · Mais; em Mais abre Treino/Liga/Calendário/Olheiros/Estatísticas/Ajuda e testa Texto/Animações.
+4. Barra inferior: Clube · Plantel · Jogo · Treino · Mais; confirma Treino (Sessão/Campo/Liderança) em baixo e, em Mais, Mercado junto aos Olheiros, mais Liga/Calendário/Estatísticas/Ajuda e Texto/Animações.
 5. Mercado/Olheiros/Academia: confirma caras estáveis e marcadores de observação/missão.
 6. Joga uma partida: confirma scorebug, cartão de golo com cara, timeout e resumo/relatório pós-jogo.
-7. Confirma Feedback e Partilhar/instalar com texto V1.42.3.
+7. Confirma Feedback e Partilhar/instalar com texto V1.42.4.
