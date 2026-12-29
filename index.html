@@ -702,7 +702,7 @@ body.rfm-reduce-motion .goal-flash-overlay{display:none}
  </nav>
  <main class="container">
   <section id="dashboard" class="panel">
-   <div class="panel-title">Base de Gestão do Clube <span class="pill" id="division-label">3.ª Divisão</span><span class="pill">V1.42.5 · Nomes grandes</span></div>
+   <div class="panel-title">Base de Gestão do Clube <span class="pill" id="division-label">3.ª Divisão</span><span class="pill">V1.42.6 · Época certa</span></div>
    <div class="club-subnav" role="tablist" aria-label="Áreas do Clube">
     <button type="button" role="tab" data-club-nav="summary" onclick="showClubSection('summary',this)">🏠<br>Resumo <span class="club-badge hidden" id="club-badge-summary"></span></button>
     <button type="button" role="tab" data-club-nav="people" onclick="showClubSection('people',this)">🧑‍🤝‍🧑<br>Pessoas <span class="club-badge hidden" id="club-badge-people"></span></button>
@@ -1386,7 +1386,7 @@ function createPlayer(id,pos){
 }
 function freshState(club,coach,c1,c2){
   return{
-    version:8.5,isConfigured:true,clubName:club,coachName:coach,color1:c1,color2:c2,
+    version:8.6,isConfigured:true,clubName:club,coachName:coach,color1:c1,color2:c2,
     budget:180000,season:1,division:3,round:1,coachLevel:1,coachXP:0,coachNextXP:100,coachPoints:0,
     coachPerks:{fitness:0,motivator:0,attack:0,assistant:0,scouting:1,finance:0},
     technicalTeam:defaultTechnicalTeam(),technicalTeamMigrationV421:true,technicalTeamMigrationNoticeV421:true,
@@ -2388,6 +2388,7 @@ function importCareerFile(input){
 }
 function renderPreMatch(){
   if(!state)return;
+  ensureLeagueIntegrity();
   ensureStartingLineup();
   renderMatchTrainingStrip();
   let isCup=!!state.pendingCupRound;
@@ -2417,9 +2418,20 @@ function renderPreMatch(){
   if($("auto-sub-threshold")) $("auto-sub-threshold").value=String(state.autoSubThreshold||40);
   if($("referee-preview")) $("referee-preview").innerHTML=`<strong>Árbitro designado:</strong> ${esc(state.referee)} · <span class="muted">Agressividade: ${esc(state.aggression||"normal")}</span>`;
 
-  if((state.round>TOTAL_LEAGUE_ROUNDS&&!isCup) || !opp){
-    $("prematch-summary").innerHTML=`<div class="stat-box">Estado<strong>Época concluída</strong></div><div class="stat-box">Posição final<strong>${myRank}.º lugar</strong></div>`;
-    $("prematch-scout-tip").textContent="As 22 jornadas terminaram. Vai à Liga ou fecha a época para avançar.";if($("opponent-report"))$("opponent-report").innerHTML="";if($("prematch-availability"))$("prematch-availability").innerHTML="";
+  if(state.round>TOTAL_LEAGUE_ROUNDS&&!isCup){
+    const closable=isSeasonClosable(state);
+    $("prematch-summary").innerHTML=`<div class="stat-box">Estado<strong>${closable?"Época concluída":"A verificar a época"}</strong></div><div class="stat-box">Posição final<strong>${myRank}.º lugar</strong></div>`;
+    $("prematch-scout-tip").innerHTML=closable?`As 22 jornadas terminaram e todas as equipas fizeram 22 jogos. <button type="button" class="primary-btn" onclick="endSeason()">Fechar época e avançar →</button>`:`Ainda falta confirmar jogos/Taça antes do fecho. <button type="button" class="primary-btn" onclick="repairAndContinue()">Reparar e continuar</button>`;
+    if($("opponent-report"))$("opponent-report").innerHTML="";if($("prematch-availability"))$("prematch-availability").innerHTML="";
+    $("prematch-lineup-list").innerHTML="";
+    $("btn-start-from-prematch").disabled=true;
+    renderVerticalCourtInto($("prematchCourtView"),{interactive:false});
+    return;
+  }
+  if(!opp){
+    $("prematch-summary").innerHTML=`<div class="stat-box">Estado<strong>Calendário a reparar</strong></div><div class="stat-box">Jornada<strong>${state.round}/${TOTAL_LEAGUE_ROUNDS}</strong></div>`;
+    $("prematch-scout-tip").innerHTML=`Não encontrámos o adversário desta jornada, mas a época <strong>não</strong> acabou. <button type="button" class="primary-btn" onclick="repairAndContinue()">Reparar calendário e continuar</button>`;
+    if($("opponent-report"))$("opponent-report").innerHTML="";if($("prematch-availability"))$("prematch-availability").innerHTML="";
     $("prematch-lineup-list").innerHTML="";
     $("btn-start-from-prematch").disabled=true;
     renderVerticalCourtInto($("prematchCourtView"),{interactive:false});
@@ -2803,7 +2815,7 @@ function migrateRetiraToRetorta(value,key="",parent=null){
 }
 function normalizeState(s){
  migrateRetiraToRetorta(s);
-  s.version=8.5;[...(s.players||[]),...(s.scoutCandidates||[]),...((s.academy&&s.academy.candidates)||[]),...(s.pendingTransfers||[]).map(x=>x&&x.player).filter(Boolean)].forEach(p=>{ensureFaceSeed(p);ensurePlayerProfile(p)});
+  s.version=8.6;[...(s.players||[]),...(s.scoutCandidates||[]),...((s.academy&&s.academy.candidates)||[]),...(s.pendingTransfers||[]).map(x=>x&&x.player).filter(Boolean)].forEach(p=>{ensureFaceSeed(p);ensurePlayerProfile(p)});
   s.awaitingWeekAdvance=!!s.awaitingWeekAdvance;
   s.directionObjective=s.directionObjective||{title:"Evitar a descida",detail:"Terminar a época fora dos dois últimos lugares.",type:"survival"};
   s.division=s.division||3;
@@ -2849,22 +2861,11 @@ function normalizeState(s){
   });
   s.nextId=Math.max(s.nextId||1,...s.players.map(p=>p.id+1));ensureAchievementState(s);ensureClubLifeState(s);ensureFieldState(s);ensurePeopleState(s);ensureMemoryState(s);ensureTechnicalTeam(s);syncHistoricalAchievements(s);
   s.startingLineup=Array.isArray(s.startingLineup)?s.startingLineup:[];
-  const leagueFormatChanged=!(Array.isArray(s.teams)&&s.teams.length===11&&Array.isArray(s.fixtures)&&s.fixtures.length===TOTAL_LEAGUE_ROUNDS);
-  s.teams=(s.teams&&s.teams.length>=11)?s.teams.slice(0,11):newTeams(s);
-  s.teams=s.teams.map((t,i)=>({...t,id:t.id||"r"+i,rating:clamp(Number(t.rating)||58,45,90),j:t.j||0,v:t.v||0,e:t.e||0,d:t.d||0,gm:t.gm||0,gs:t.gs||0,pts:t.pts||0}));
-  // Sincronizar a divisão ativa com o mundo persistente sem apagar carreiras anteriores.
-  s.leagueWorld[s.division]=s.teams.map(t=>({...t,division:s.division}));
-  s.results=s.results||[];
-  s.playedRounds=s.playedRounds||[];
-  if(leagueFormatChanged){
-    s.round=1;
-    s.teams.forEach(t=>Object.assign(t,{j:0,v:0,e:0,d:0,gm:0,gs:0,pts:0}));
-    s.userStats={j:0,v:0,e:0,d:0,gm:0,gs:0,pts:0};
-    s.results=[];s.playedRounds=[];
-    s.budget=Math.max(Number(s.budget)||0,300000);
-    buildFixtures(s);
-    buildCupFixtures(s);
-  }
+  s.results=Array.isArray(s.results)?s.results:[];
+  s.playedRounds=Array.isArray(s.playedRounds)?s.playedRounds:[];
+  s.userStats=s.userStats||{j:0,v:0,e:0,d:0,gm:0,gs:0,pts:0};
+  // V1.42.6: reparar calendário/classificação sem apagar a época nem a carreira.
+  repairLeagueState(s);
   s.trainingDone=!!s.trainingDone;
   s.userStats=s.userStats||{j:0,v:0,e:0,d:0,gm:0,gs:0,pts:0};
   s.career=s.career||{played:0,wins:0,draws:0,losses:0,goalsFor:0,goalsAgainst:0,promotions:0,cupsWon:0};
@@ -2880,7 +2881,7 @@ function normalizeState(s){
   if(!s.cupFixtures) buildCupFixtures(s);
   s.cupFixtureRatings=s.cupFixtureRatings||{};
   s.cupResults=Array.isArray(s.cupResults)?s.cupResults:[];
-  if(!s.fixtures||s.fixtures.length!==TOTAL_LEAGUE_ROUNDS) buildFixtures(s);
+  if(!fixturesAreValid(s)) repairLeagueState(s);
   return s;
 }
 
@@ -2888,28 +2889,148 @@ function loadProfile(name){let raw="";try{raw=localStorage.getItem(key(name))||"
 function deleteProfile(name){if(!confirm(`Apagar definitivamente a carreira "${name}"?`))return;try{localStorage.removeItem(key(name));localStorage.setItem(PROFILE_KEY,JSON.stringify(getProfiles().filter(x=>x!==name)))}catch(_){}renderProfiles()}
 function showTab(id,btn){if(id!=="match" && matchSpeed>0){setMatchSpeed(0)}document.querySelectorAll("main .panel[id]").forEach(x=>x.classList.add("hidden"));$(id).classList.remove("hidden");setActiveNav(id);closeMoreSheet();if(id==="dashboard")renderDashboard();if(id==='scouts')renderScouts();if(id==='market')renderMarket();if(id==='match')renderMatchTab();if(id==='calendar')renderCalendarTab();if(id==='league')renderLeague();if(id==='training'){showTrainingSection(trainingSection)}if(id==='squad')renderSquad();if(id==='stats')renderStats();window.scrollTo({top:0,behavior:reducedMotion()?"auto":"smooth"})}
 
-function buildFixtures(s=state){
-  let rotation=["user",...s.teams.map(t=>t.id)];
-  let n=rotation.length;
-  let first=[];
-  for(let r=0;r<n-1;r++){
-    let pairs=[];
-    for(let i=0;i<n/2;i++){
-      let a=rotation[i];
-      let b=rotation[n-1-i];
-      if(r%2===1) pairs.push([b,a]);
-      else pairs.push([a,b]);
-    }
-    first.push(pairs);
-    rotation=[rotation[0],rotation[n-1],...rotation.slice(1,n-1)];
-  }
-  let second=first.map(round=>round.map(([a,b])=>[b,a]));
-  let all=first.concat(second);
-  s.fixtures=all.map((pairs,i)=>({round:i+1,pairs}));
+/* V1.42.6 — Época certa: integridade do calendário, jogos iguais, sem falso fim de época */
+function leagueHashSeed(str){let x=2166136261;for(let i=0;i<String(str).length;i++){x^=String(str).charCodeAt(i);x=Math.imul(x,16777619)}return x>>>0}
+function leagueSeededRng(seed){let a=leagueHashSeed(seed)||1;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function leagueSeededGoals(rng,expected){let lambda=clamp(expected,.25,5.2),limit=Math.exp(-lambda),k=0,prod=1;do{k++;prod*=rng()}while(prod>limit&&k<9);return k-1}
+function applyLeagueResult(t,gf,ga){t.j=(t.j||0)+1;t.gm=(t.gm||0)+gf;t.gs=(t.gs||0)+ga;if(gf>ga){t.v=(t.v||0)+1;t.pts=(t.pts||0)+3}else if(gf===ga){t.e=(t.e||0)+1;t.pts=(t.pts||0)+1}else t.d=(t.d||0)+1}
+function canonicalFixtures(ids){
+  let rotation=ids.slice(),n=rotation.length,first=[];
+  for(let r=0;r<n-1;r++){let pairs=[];for(let i=0;i<n/2;i++){let a=rotation[i],b=rotation[n-1-i];pairs.push(r%2===1?[b,a]:[a,b])}first.push(pairs);rotation=[rotation[0],rotation[n-1],...rotation.slice(1,n-1)]}
+  return first.concat(first.map(round=>round.map(([a,b])=>[b,a]))).map((pairs,i)=>({round:i+1,pairs}));
 }
+function fixturesAreValid(s){
+  if(!Array.isArray(s.teams)||s.teams.length!==11||!Array.isArray(s.fixtures)||s.fixtures.length!==TOTAL_LEAGUE_ROUNDS)return false;
+  const ids=["user",...s.teams.map(t=>t.id)];
+  if(new Set(ids).size!==12)return false;
+  const pairCount={};
+  for(let r=1;r<=TOTAL_LEAGUE_ROUNDS;r++){
+    const f=s.fixtures.find(x=>x&&x.round===r);
+    if(!f||!Array.isArray(f.pairs)||f.pairs.length!==6)return false;
+    const seen=new Set();
+    for(const pair of f.pairs){
+      if(!Array.isArray(pair)||pair.length!==2)return false;
+      const [a,b]=pair;
+      if(!ids.includes(a)||!ids.includes(b)||a===b||seen.has(a)||seen.has(b))return false;
+      seen.add(a);seen.add(b);
+      const key=[a,b].sort().join("|");pairCount[key]=(pairCount[key]||0)+1;
+    }
+    if(seen.size!==12)return false;
+  }
+  return Object.values(pairCount).every(c=>c===2)&&Object.keys(pairCount).length===66;
+}
+function repairLeagueState(s){
+  if(!s||typeof s!=="object")return s;
+  s.division=clamp(Number(s.division)||3,1,3);
+  if(!s.leagueWorld)s.leagueWorld=createLeagueWorld();
+  // 1) Exactly 11 opponent teams with unique ids, preserving stats.
+  let teams=Array.isArray(s.teams)?s.teams.filter(t=>t&&typeof t==="object"):[];
+  if(teams.length>11){
+    const referenced=new Set();(Array.isArray(s.fixtures)?s.fixtures:[]).forEach(f=>(f?.pairs||[]).flat().forEach(id=>referenced.add(id)));
+    teams=teams.slice().sort((a,b)=>((referenced.has(b.id)?1:0)-(referenced.has(a.id)?1:0))||((b.j||0)-(a.j||0))).slice(0,11);
+    // restore a stable order by name for determinism
+    teams.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
+  }
+  const usedIds=new Set(["user"]);
+  teams=teams.map((t,i)=>{
+    let id=String(t.id||"").trim();
+    if(!id||usedIds.has(id)){const base="d"+s.division+"_"+String(t.name||("clube_"+i)).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");id=base||("r"+i);let k=2;while(usedIds.has(id))id=base+"_"+(k++)}
+    usedIds.add(id);
+    return {...t,id,name:t.name||("Clube "+(i+1)),rating:clamp(Number(t.rating)||58,45,90),j:Math.max(0,Math.floor(Number(t.j)||0)),v:Math.max(0,Math.floor(Number(t.v)||0)),e:Math.max(0,Math.floor(Number(t.e)||0)),d:Math.max(0,Math.floor(Number(t.d)||0)),gm:Math.max(0,Math.floor(Number(t.gm)||0)),gs:Math.max(0,Math.floor(Number(t.gs)||0)),pts:Math.max(0,Math.floor(Number(t.pts)||0))};
+  });
+  if(teams.length<11){
+    const pool=[...((s.leagueWorld[s.division])||[]),...DIVISION_CLUBS[s.division].map((n,i)=>makeClub(n,s.division,i))];
+    for(const cand of pool){
+      if(teams.length>=11)break;
+      if(teams.some(t=>t.name===cand.name))continue;
+      let id=String(cand.id||"");if(!id||usedIds.has(id))continue;
+      usedIds.add(id);teams.push({...cand,id,j:0,v:0,e:0,d:0,gm:0,gs:0,pts:0});
+    }
+    let extra=1;
+    while(teams.length<11){const name="Clube Convidado "+extra;const id="d"+s.division+"_convidado_"+extra;extra++;if(usedIds.has(id))continue;usedIds.add(id);teams.push({id,name,rating:58,j:0,v:0,e:0,d:0,gm:0,gs:0,pts:0,division:s.division})}
+  }
+  s.teams=teams;
+  s.userStats=s.userStats&&typeof s.userStats==="object"?s.userStats:{j:0,v:0,e:0,d:0,gm:0,gs:0,pts:0};
+  ["j","v","e","d","gm","gs","pts"].forEach(k=>s.userStats[k]=Math.max(0,Math.floor(Number(s.userStats[k])||0)));
+  s.results=Array.isArray(s.results)?s.results:[];
+  s.playedRounds=[...new Set((Array.isArray(s.playedRounds)?s.playedRounds:[]).map(Number).filter(r=>r>=1&&r<=TOTAL_LEAGUE_ROUNDS))].sort((a,b)=>a-b);
+  // 2) Completed rounds are anchored on the user's own played games (never invented/removed).
+  const resultsThisSeason=s.results.filter(r=>r&&r.season===s.season).length;
+  if(s.userStats.j<resultsThisSeason)s.userStats.j=resultsThisSeason;
+  const completed=clamp(s.userStats.j,0,TOTAL_LEAGUE_ROUNDS);
+  s.userStats.j=completed;
+  s.round=completed+1;
+  s.playedRounds=s.playedRounds.filter(r=>r<=completed);
+  for(let r=1;r<=completed;r++)if(!s.playedRounds.includes(r))s.playedRounds.push(r);
+  s.playedRounds.sort((a,b)=>a-b);
+  // 3) Fixtures: keep if fully valid, otherwise rebuild canonically from current ids.
+  let rebuilt=false;
+  if(!fixturesAreValid(s)){s.fixtures=canonicalFixtures(["user",...s.teams.map(t=>t.id)]);rebuilt=true}
+  // 4) Catch-up: bring every opponent up to `completed` games without touching the user's record.
+  const catchUp=[];
+  const deficit=()=>s.teams.filter(t=>t.j<completed);
+  const simPair=(a,b,tag)=>{
+    const rng=leagueSeededRng([s.clubName,s.season,s.division,tag,a.id,b.id,a.j,b.j].join("|"));
+    const ga=leagueSeededGoals(rng,1.55+(a.rating-b.rating)*.055),gb=leagueSeededGoals(rng,1.35+(b.rating-a.rating)*.055);
+    applyLeagueResult(a,ga,gb);applyLeagueResult(b,gb,ga);
+    catchUp.push({home:a.name,away:b.name,hg:ga,ag:gb});
+  };
+  // Prefer canonical fixture opponents from completed rounds.
+  for(let r=1;r<=completed&&deficit().length;r++){
+    const f=s.fixtures.find(x=>x.round===r);if(!f)continue;
+    for(const [x,y] of f.pairs){
+      if(x==="user"||y==="user")continue;
+      const a=s.teams.find(t=>t.id===x),b=s.teams.find(t=>t.id===y);
+      if(a&&b&&a.j<completed&&b.j<completed)simPair(a,b,"catchup-r"+r);
+    }
+  }
+  // Pair remaining deficits, largest first, avoiding immediate repeats where possible.
+  let guard=0;
+  while(deficit().length>=2&&guard++<500){
+    const ds=deficit().sort((a,b)=>(completed-b.j)-(completed-a.j)||a.name.localeCompare(b.name));
+    const a=ds[0];let b=ds.find(t=>t!==a&&!catchUp.some(c=>(c.home===a.name&&c.away===t.name)||(c.home===t.name&&c.away===a.name)))||ds[1];
+    simPair(a,b,"catchup-pair");
+  }
+  // Odd leftover = a half-recorded match in the old data: complete that one record only.
+  let left=deficit();
+  while(left.length===1&&left[0].j<completed){
+    const a=left[0],avg=s.teams.reduce((sum,t)=>sum+t.rating,0)/Math.max(1,s.teams.length);
+    const rng=leagueSeededRng([s.clubName,s.season,s.division,"catchup-half",a.id,a.j].join("|"));
+    const ga=leagueSeededGoals(rng,1.45+(a.rating-avg)*.055),gb=leagueSeededGoals(rng,1.45+(avg-a.rating)*.055);
+    applyLeagueResult(a,ga,gb);
+    catchUp.push({home:a.name,away:"(jogo em atraso completado)",hg:ga,ag:gb,halfRecord:true});
+    left=deficit();
+  }
+  // Teams somehow ahead of completed keep their record; counting is capped at 22 in finishLiveMatch.
+  s.teams.forEach(t=>{if(t.j>TOTAL_LEAGUE_ROUNDS)t.j=TOTAL_LEAGUE_ROUNDS});
+  if(rebuilt||catchUp.length){
+    s.leagueRepairV426={season:s.season||1,completedRounds:completed,rebuiltFixtures:rebuilt,catchUpMatches:catchUp};
+    s.inbox=Array.isArray(s.inbox)?s.inbox:[];
+    const noticeId="league_repair_v426_"+(s.season||1)+"_"+completed;
+    if(completed>0&&!s.inbox.some(m=>m&&m.id===noticeId)){
+      s.inbox.unshift({id:noticeId,type:"info",title:"🗓️ Calendário da liga reparado",body:`Detetámos jornadas em falta na classificação e completámos os <strong>jogos em atraso entre adversários</strong> (${catchUp.length} jogo(s)), sem alterar os teus resultados nem os teus pontos. Todas as equipas ficam com os mesmos jogos e a época continua da jornada ${Math.min(completed+1,TOTAL_LEAGUE_ROUNDS)}. A classificação pode ter mudado com esses jogos em atraso — o título decide-se nas 22 jornadas.`,read:false,metaLabel:`Época ${s.season||1} · J${Math.min(completed+1,TOTAL_LEAGUE_ROUNDS)}`,offer:null});
+      s.inbox=s.inbox.slice(0,45);
+    }
+  }
+  if(s.leagueWorld)s.leagueWorld[s.division]=s.teams.map(t=>({...t,division:s.division}));
+  return s;
+}
+function isSeasonClosable(s=state){
+  if(!s)return false;
+  return s.round>TOTAL_LEAGUE_ROUNDS&&!s.pendingCupRound&&(s.userStats?.j||0)>=TOTAL_LEAGUE_ROUNDS&&Array.isArray(s.teams)&&s.teams.length===11&&s.teams.every(t=>(t.j||0)>=TOTAL_LEAGUE_ROUNDS);
+}
+function ensureLeagueIntegrity(){
+  if(!state)return null;
+  if(state.liveMatch&&!state.liveMatch.finished)return state;
+  return repairLeagueState(state);
+}
+function repairAndContinue(){ensureLeagueIntegrity();saveGame();renderAll();showTab("match");}
+
+function buildFixtures(s=state){s.fixtures=canonicalFixtures(["user",...s.teams.map(t=>t.id)]);}
 
 function getLeaguePairForRound(round){
   if(round<1||round>TOTAL_LEAGUE_ROUNDS) return null;
+  if(state&&(!state.liveMatch||state.liveMatch.finished)&&!fixturesAreValid(state))repairLeagueState(state);
   let fixture=state.fixtures.find(f=>f.round===round);
   if(!fixture) return null;
   let pair=fixture.pairs.find(([a,b])=>a==="user"||b==="user");
@@ -3190,7 +3311,7 @@ function setActiveNav(id){rfmCurrentTab=id;document.querySelectorAll("nav .nav-b
 function goTab(id){closeMoreSheet();const btn=document.querySelector(`nav .nav-btn[onclick*="'${id}'"]`);showTab(id,btn||undefined)}
 function closeMoreSheet(){document.getElementById("more-sheet")?.remove()}
 function renderMoreSheet(){const old=document.getElementById("more-sheet");if(!old)return;const s=visualSettings();const items=[["league","Liga","Classificação e zonas"],["calendar","Calendário","Jornadas e Taça"],["market","Mercado","Contratar e negociar"],["scouts","Olheiros","Observação e missões"],["stats","Estatísticas","Museu, recordes e conquistas"]];const missionBadge=state?.scoutMission?.status==="results"?(state.scoutCandidates||[]).filter(p=>p.missionResult).length:0;
- old.innerHTML=`<div class="more-sheet-card" role="dialog" aria-label="Mais áreas"><div class="panel-title">Mais <span class="pill">V1.42.5</span><button type="button" class="secondary-btn" style="margin-left:auto" onclick="closeMoreSheet()">Fechar</button></div><div class="more-grid">${items.map(([id,label,sub])=>`<button type="button" class="more-item ${rfmCurrentTab===id?"active":""}" onclick="goTab('${id}')">${navIcon(id)}<span>${label}<small>${sub}</small></span>${id==="market"&&missionBadge?`<span class="nav-badge">${missionBadge}</span>`:""}</button>`).join("")}<button type="button" class="more-item" onclick="closeMoreSheet();openHelpGuide()">${navIcon("help")}<span>Ajuda<small>Como jogar em 60 segundos</small></span></button></div><div class="settings-row" aria-label="Conforto visual"><button type="button" class="secondary-btn" onclick="setVisualSetting('text','${s.text==="normal"?"large":s.text==="large"?"xl":"normal"}')">Texto: ${s.text==="normal"?"Normal":s.text==="large"?"Grande":"Extra"}</button><button type="button" class="secondary-btn" onclick="setVisualSetting('reduceMotion',${!s.reduceMotion})">Animações: ${s.reduceMotion?"Reduzidas":"Normais"}</button></div></div>`}
+ old.innerHTML=`<div class="more-sheet-card" role="dialog" aria-label="Mais áreas"><div class="panel-title">Mais <span class="pill">V1.42.6</span><button type="button" class="secondary-btn" style="margin-left:auto" onclick="closeMoreSheet()">Fechar</button></div><div class="more-grid">${items.map(([id,label,sub])=>`<button type="button" class="more-item ${rfmCurrentTab===id?"active":""}" onclick="goTab('${id}')">${navIcon(id)}<span>${label}<small>${sub}</small></span>${id==="market"&&missionBadge?`<span class="nav-badge">${missionBadge}</span>`:""}</button>`).join("")}<button type="button" class="more-item" onclick="closeMoreSheet();openHelpGuide()">${navIcon("help")}<span>Ajuda<small>Como jogar em 60 segundos</small></span></button></div><div class="settings-row" aria-label="Conforto visual"><button type="button" class="secondary-btn" onclick="setVisualSetting('text','${s.text==="normal"?"large":s.text==="large"?"xl":"normal"}')">Texto: ${s.text==="normal"?"Normal":s.text==="large"?"Grande":"Extra"}</button><button type="button" class="secondary-btn" onclick="setVisualSetting('reduceMotion',${!s.reduceMotion})">Animações: ${s.reduceMotion?"Reduzidas":"Normais"}</button></div></div>`}
 function openMoreSheet(){closeMoreSheet();const sheet=document.createElement("div");sheet.id="more-sheet";sheet.className="more-sheet";sheet.addEventListener("click",e=>{if(e.target===sheet)closeMoreSheet()});document.body.appendChild(sheet);renderMoreSheet()}
 function initVisual423(){
  applyVisualSettings();
@@ -3215,7 +3336,7 @@ function enhanceDashboardPoster(){
  let comp="Liga",roundLabel="Jornada "+Math.min(state.round,TOTAL_LEAGUE_ROUNDS),oppName="Adversário",home=true,action="▶ Ir para o jogo",oppRecord="";
  if(state.liveMatch&&!state.liveMatch.finished){oppName=state.liveMatch.opponentName;comp=state.liveMatch.isCup?"Taça de Portugal":`${state.division}.ª Divisão`;roundLabel=state.liveMatch.isCup?(getCupInfoForRound(state.liveMatch.cupRound)?.stage||"Taça"):"Jornada "+state.round;home=state.liveMatch.isHome!==false;action="▶ Continuar o jogo"}
  else if(state.pendingCupRound){const cup=getCupInfoForRound(state.pendingCupRound);if(cup){oppName=cup.oppName;comp="Taça de Portugal";roundLabel=cup.stage;home=false;action="🏆 Jogar a Taça"}}
- else{const info=getLeaguePairForRound(state.round);if(!info){host.innerHTML=`<div class="matchday-poster"><div class="poster-kicker"><span>Época terminada</span><span>${esc(`${state.division}.ª Divisão`)}</span></div><div class="poster-teams"><div class="poster-team">${clubShieldSvg(state.clubName,76)}<strong>${esc(state.clubName)}</strong></div><div class="poster-vs">🏁</div><div class="poster-team"><strong>Fecha a época</strong><span class="muted">para avançar</span></div></div><button type="button" class="primary-btn poster-action" onclick="goTab('match')">Ver fecho da época</button></div>`;return}oppName=info.opp.name;home=info.isHome;comp=`${state.division}.ª Divisão`;oppRecord=`${info.opp.wins||0}V · ${info.opp.draws||0}E · ${info.opp.losses||0}D`}
+ else{ensureLeagueIntegrity();const info=getLeaguePairForRound(state.round);if(!info){const closable=isSeasonClosable(state);host.innerHTML=`<div class="matchday-poster"><div class="poster-kicker"><span>${closable?"Época terminada":"Calendário reparado"}</span><span>${esc(`${state.division}.ª Divisão`)}</span></div><div class="poster-teams"><div class="poster-team">${clubShieldSvg(state.clubName,76)}<strong>${esc(state.clubName)}</strong></div><div class="poster-vs">🏁</div><div class="poster-team"><strong>${closable?"Fecha a época":"Continua a época"}</strong><span class="muted">${closable?"para avançar":"jornada "+Math.min(state.round,TOTAL_LEAGUE_ROUNDS)+"/"+TOTAL_LEAGUE_ROUNDS}</span></div></div><button type="button" class="primary-btn poster-action" onclick="${closable?"endSeason()":"repairAndContinue()"}">${closable?"Fechar época e avançar":"Reparar e continuar"}</button></div>`;return}oppName=info.opp.name;home=info.isHome;comp=`${state.division}.ª Divisão`;oppRecord=`${info.opp.wins||0}V · ${info.opp.draws||0}E · ${info.opp.losses||0}D`}
  const rival=typeof rivalIdentity==="function"?rivalIdentity(oppName):{coach:"Treinador adversário",styleLabel:""};
  const homeTeam=home?state.clubName:oppName,awayTeam=home?oppName:state.clubName;
  const seasonResults=(state.results||[]).filter(r=>r.season===state.season);
@@ -3404,13 +3525,15 @@ function renderDashboardBase423(){
   let cupNext=state.pendingCupRound?getCupInfoForRound(state.pendingCupRound):null;
   $("next-match").innerHTML=cupNext
     ?`🏆 Próximo compromisso: <strong>Taça de Portugal — ${esc(cupNext.stage)}</strong><br><strong>${esc(state.clubName)}</strong> vs <strong>${esc(cupNext.oppName)}</strong> · Prémio ${money(cupNext.reward)}`
-    :state.round>TOTAL_LEAGUE_ROUNDS
+    :isSeasonClosable(state)
       ?`Época concluída. ${state.division===1?"Estás na divisão principal!":"Prepara a próxima época."}`
+      :state.round>TOTAL_LEAGUE_ROUNDS
+        ?`A confirmar o fim da época (jogos/Taça) antes do fecho.`
       :`${state.awaitingWeekAdvance?"Resultado anterior confirmado. Regressa ao separador Jogo quando estiveres pronto. ":""}Jornada ${state.round}/${TOTAL_LEAGUE_ROUNDS} (${pair?.isHome?"Casa":"Fora"}): <strong>${esc(state.clubName)}</strong> vs <strong>${esc(pair?.opp?.name||"Adversário")}</strong>`;
   const nextAction=$("club-next-action");
   if(nextAction){
     if(cupNext){nextAction.textContent="🏆 Preparar jogo da Taça →";nextAction.onclick=openPreMatch;}
-    else if(state.round>TOTAL_LEAGUE_ROUNDS){nextAction.textContent="🏆 Ver classificação / Fechar época";nextAction.onclick=()=>{let b=document.querySelector("nav .nav-btn[onclick*=\"'league'\"]");showTab("league",b);};}
+    else if(isSeasonClosable(state)){nextAction.textContent="🏆 Ver classificação / Fechar época";nextAction.onclick=()=>{let b=document.querySelector("nav .nav-btn[onclick*=\"'league'\"]");showTab("league",b);};}
     else{nextAction.textContent="Preparar jogo →";nextAction.onclick=openPreMatch;}
   }
   renderInbox();
@@ -4802,6 +4925,7 @@ function changeTacticDescription(){
 
 function standings(){return [myTeam(),...state.teams].sort((a,b)=>b.pts-a.pts||(b.gm-b.gs)-(a.gm-a.gs)||b.gm-a.gm||a.name.localeCompare(b.name))}
 function renderLeagueBase423(){
+  ensureLeagueIntegrity();
   let leagueTitle=$("league-division-heading");if(!leagueTitle){let table=$("leagueTable");if(table&&table.closest("table")){leagueTitle=document.createElement("div");leagueTitle.id="league-division-heading";leagueTitle.className="panel-title";table.closest("table").parentNode.insertBefore(leagueTitle,table.closest("table"));}}if(leagueTitle)leagueTitle.textContent=`${state.division}.ª DIVISÃO · ÉPOCA ${state.season}`;
   let body=$("leagueTable");body.innerHTML="";
   standings().forEach((t,i)=>{
@@ -4822,7 +4946,7 @@ function renderLeagueBase423(){
   if(action){
     action.innerHTML=state.pendingCupRound
       ?`<div class="alert-warn">🏆 Ainda tens um jogo da Taça por disputar. Regressa ao Clube para o preparar.</div>`
-      :state.round>TOTAL_LEAGUE_ROUNDS
+      :isSeasonClosable(state)
         ?`<div class="notice"><strong>🏁 Época ${state.season} concluída.</strong><p style="margin:5px 0 9px">Classificação final confirmada. Podes fechar a época, processar subidas/descidas e preparar a temporada seguinte.</p><button type="button" class="primary-btn" onclick="endSeason()">Fechar época e avançar →</button></div>`
         :`<div class="muted" style="font-size:12px">A opção para fechar a época ficará disponível após a última jornada e os jogos pendentes da Taça.</div>`;
   }
@@ -4833,8 +4957,10 @@ function renderMatchInfo(){
   let isHome=pair?pair.isHome:true;
   $("matchInfo").innerHTML=state.liveMatch?.competition==="cup"
     ?`<div class="stats-grid"><div class="stat-box">Competição<strong>Taça de Portugal</strong></div><div class="stat-box">Fase<strong>${esc(CUP_ROUNDS_MAP[state.liveMatch.cupRound]?.stage||"Eliminatória")}</strong></div><div class="stat-box">O nosso clube<strong>${esc(state.clubName)}</strong></div><div class="stat-box">Adversário<strong>${esc(state.liveMatch.opponentName)}</strong></div></div>`
-    :state.round>TOTAL_LEAGUE_ROUNDS && !state.liveMatch
-      ?`<strong>Época terminada.</strong> Consulta a classificação e fecha a época.`
+    :isSeasonClosable(state) && !state.liveMatch
+      ?`<strong>Época terminada.</strong> Consulta a classificação e fecha a época. <button type="button" class="primary-btn" onclick="endSeason()">Fechar época e avançar →</button>`
+      :state.round>TOTAL_LEAGUE_ROUNDS && !state.liveMatch
+        ?`<strong>A confirmar o fim da época.</strong> <button type="button" class="primary-btn" onclick="repairAndContinue()">Reparar e continuar</button>`
       :`<div class="stats-grid"><div class="stat-box">Jornada<strong>${Math.min(state.round,TOTAL_LEAGUE_ROUNDS)}/${TOTAL_LEAGUE_ROUNDS} (${isHome?"Casa":"Fora"})</strong></div><div class="stat-box">O nosso clube<strong>${esc(state.clubName)}</strong></div><div class="stat-box">Adversário<strong>${esc(state.liveMatch?.opponentName||opp?.name||"—")}</strong></div><div class="stat-box">Força estimada<strong>${Math.round(teamStrength())} vs ${opp?.rating??"—"}</strong></div></div>`;
   let played=state.playedRounds.includes(state.round);
   const hidePlay=!!state.awaitingWeekAdvance||state.round>TOTAL_LEAGUE_ROUNDS||played||!!(state.liveMatch&&state.liveMatch.finished);
@@ -4953,12 +5079,14 @@ function handleHomeExpulsion(m,reasonText){
 }
 
 function startMatch(){
+  ensureLeagueIntegrity();
   const isCup=!!state.pendingCupRound;
-  if(!isCup&&(state.round>TOTAL_LEAGUE_ROUNDS||state.playedRounds.includes(state.round)))return;
+  if(!isCup&&state.round>TOTAL_LEAGUE_ROUNDS){alert(isSeasonClosable(state)?"A época terminou. Fecha a época para avançar.":"Ainda falta confirmar jogos/Taça antes do fecho da época.");return;}
+  if(!isCup&&state.playedRounds.includes(state.round)){alert("Esta jornada já foi disputada.");return;}
   const cupInfo=isCup?getCupInfoForRound(state.pendingCupRound):null;
   let pair=isCup?null:getLeaguePairForRound(state.round);
   let opp=isCup&&cupInfo?{id:"cup-"+cupInfo.round,name:cupInfo.oppName,rating:cupInfo.oppRating}:pair?.opp;
-  if(!opp)return;
+  if(!opp){alert("Não encontrámos o adversário desta jornada. O calendário foi reparado — tenta outra vez.");ensureLeagueIntegrity();renderAll();return;}
   let isHome=isCup?true:pair.isHome;
   let initialFive=ensureStartingLineup();
   if(initialFive.length<5){
@@ -5494,6 +5622,7 @@ function finishLiveMatch(){
   matchSpeed=0;
   let m=state.liveMatch;
   if(!m||m.finished)return;
+  if(m.competition!=="cup"&&state.playedRounds.includes(state.round)){m.finished=true;state.awaitingWeekAdvance=true;saveGame();renderAll();return;}
   m.avgStaminaEnd=averagePlayedStamina(m);
   m.finished=true;
   state.awaitingWeekAdvance=true;
@@ -5501,28 +5630,38 @@ function finishLiveMatch(){
   if(m.competition==="cup"){finishCupMatch(m);return;}
   applyPossessionVisuals(null);
   if($("timeout-tactics-box")) $("timeout-tactics-box").classList.add("hidden");
-  let opp=state.teams.find(t=>t.id===m.opponentId);
+  if(!fixturesAreValid(state))repairLeagueState(state);
+  let opp=state.teams.find(t=>t.id===m.opponentId)||state.teams.find(t=>t.name===m.opponentName);
+  if(!opp){const info=getLeaguePairForRound(state.round);opp=info?info.opp:state.teams[0];}
+  m.opponentId=opp.id;m.opponentName=opp.name;
   let my={name:state.clubName,id:"user",...state.userStats};
-  [my,opp].forEach((t,i)=>{
-    let gf=i===0?m.homeGoals:m.awayGoals,ga=i===0?m.awayGoals:m.homeGoals;
-    t.j++;t.gm+=gf;t.gs+=ga;
-    if(gf>ga){t.v++;t.pts+=3}else if(gf===ga){t.e++;t.pts++}else t.d++;
-  });
+  applyLeagueResult(my,m.homeGoals,m.awayGoals);
+  if((opp.j||0)<TOTAL_LEAGUE_ROUNDS)applyLeagueResult(opp,m.awayGoals,m.homeGoals);
   state.userStats={j:my.j,v:my.v,e:my.e,d:my.d,gm:my.gm,gs:my.gs,pts:my.pts};
   let otherMatches=[];
   let fixture=state.fixtures.find(f=>f.round===state.round);
+  if(!fixture||!fixturesAreValid(state)){repairLeagueState(state);fixture=state.fixtures.find(f=>f.round===state.round);}
+  const counted=new Set(["user",opp.id]);
   if(fixture){
     fixture.pairs.forEach(pair=>{
-      if(pair.includes("user")||pair.includes(m.opponentId))return;
+      if(pair.includes("user"))return;
       let a=state.teams.find(t=>t.id===pair[0]),b=state.teams.find(t=>t.id===pair[1]);
-      if(!a||!b)return;
+      if(!a||!b||counted.has(a.id)||counted.has(b.id))return;
+      counted.add(a.id);counted.add(b.id);
       let ga=sampleGoals(1.55+(a.rating-b.rating)*.055),gb=sampleGoals(1.35+(b.rating-a.rating)*.055);
       otherMatches.push({home:a.name,away:b.name,hg:ga,ag:gb});
-      [ [a,ga,gb],[b,gb,ga] ].forEach(([t,gf,gagainst])=>{
-        t.j++;t.gm+=gf;t.gs+=gagainst;
-        if(gf>gagainst){t.v++;t.pts+=3}else if(gf===gagainst){t.e++;t.pts++}else t.d++;
-      });
+      if((a.j||0)<TOTAL_LEAGUE_ROUNDS)applyLeagueResult(a,ga,gb);
+      if((b.j||0)<TOTAL_LEAGUE_ROUNDS)applyLeagueResult(b,gb,ga);
     });
+  }
+  // Safety net: any team not counted this round gets its match now (never silently skipped).
+  const leftover=state.teams.filter(t=>!counted.has(t.id));
+  for(let i=0;i+1<leftover.length;i+=2){
+    const a=leftover[i],b=leftover[i+1];
+    let ga=sampleGoals(1.55+(a.rating-b.rating)*.055),gb=sampleGoals(1.35+(b.rating-a.rating)*.055);
+    otherMatches.push({home:a.name,away:b.name,hg:ga,ag:gb});
+    if((a.j||0)<TOTAL_LEAGUE_ROUNDS)applyLeagueResult(a,ga,gb);
+    if((b.j||0)<TOTAL_LEAGUE_ROUNDS)applyLeagueResult(b,gb,ga);
   }
   let won=m.homeGoals>m.awayGoals,draw=m.homeGoals===m.awayGoals;
   state.career.played++;
@@ -5648,7 +5787,7 @@ function renderAllBase423(){
   renderMarket();
   renderScouts();
   renderStats();
-  if(state.round>TOTAL_LEAGUE_ROUNDS && !state.liveMatch){
+  if(isSeasonClosable(state) && !state.liveMatch){
     $("matchInfo").innerHTML=`A época terminou. <button type="button" class="primary-btn" onclick="endSeason()">Fechar época e avançar</button>`;
     $("play-match-btn").disabled=true;
   }
@@ -5663,8 +5802,10 @@ function seasonAwardsList(){const by=(fn,filter=()=>true)=>state.players.filter(
  {title:"🧱 Muralha",player:wall?.name||"—",detail:wall?`${wall.pos} · OVR ${calcOverall(wall)}`:""},
  {title:"⭐ Mais MVP",player:star?.name||"—",detail:`${star?.motmCount||0} prémios de Homem do Jogo`}]}
 function endSeason(){
+  ensureLeagueIntegrity();
   if(state.pendingCupRound){alert("Ainda tens um jogo da Taça por disputar. Conclui a eliminatória antes de fechares a época.");return;}
-  if(state.round<=TOTAL_LEAGUE_ROUNDS)return;
+  if(state.round<=TOTAL_LEAGUE_ROUNDS){alert(`A época ainda não acabou: faltam ${TOTAL_LEAGUE_ROUNDS-state.round+1} jornada(s) (estás na ${state.round}/${TOTAL_LEAGUE_ROUNDS}). Continua a jogar.`);showTab("match");return;}
+  if(!isSeasonClosable(state)){repairLeagueState(state);if(!isSeasonClosable(state)){alert("Ainda há jogos da liga por confirmar. O calendário foi reparado — verifica a classificação e tenta fechar outra vez.");renderAll();return;}}
   stopMatchTimer();
   matchSpeed=0;
   let rank=standings().findIndex(t=>t.id==="user")+1;
@@ -6036,12 +6177,13 @@ function openHelpGuide(){openPeopleModal(`<div class="panel-title">❓ Como joga
  <div class="help-step"><strong>5. Mercado e Olheiros</strong> — o Mercado é para contratar; cartas em observação têm marcador 🔎. Nos Olheiros podes enviar uma <strong>missão paga</strong> para procurar um perfil específico.</div>
  <div class="help-step"><strong>6. Estatísticas</strong> — conquistas, museu, recordes, lendas e rivalidades da tua carreira.</div></div>
  <div class="help-step"><strong>7. Nomes grandes</strong> — nas cartas, o nome do jogador lê-se primeiro, em destaque; toca na carta para o dossiê completo.</div><div class="help-step"><strong>8. Cada um no seu lugar</strong> — os GR têm REF/AGI/POS/CON/PÉS/FIS; os jogadores de campo mostram posição principal/secundária (ex.: FIX/ALA) e a familiaridade sobe a jogar nessa posição.</div>
- <div class="help-step"><strong>9. Nova cara</strong> — no telemóvel usa a barra inferior <strong>Clube · Plantel · Jogo · Treino · Mais</strong>. Em Mais encontras Liga, Calendário, Mercado, Olheiros, Estatísticas, Ajuda e conforto visual (texto/animações).</div><p class="muted" style="font-size:12px;line-height:1.45">A carreira fica guardada neste telemóvel/browser. Exporta uma cópia de vez em quando em Clube → Treinador → Exportar carreira.</p>
+ <div class="help-step"><strong>9. Época certa</strong> — o calendário é verificado e reparado automaticamente: todas as equipas fazem 22 jogos e a época só fecha depois da jornada 22 e da Taça.</div>
+ <div class="help-step"><strong>10. Nova cara</strong> — no telemóvel usa a barra inferior <strong>Clube · Plantel · Jogo · Treino · Mais</strong>. Em Mais encontras Liga, Calendário, Mercado, Olheiros, Estatísticas, Ajuda e conforto visual (texto/animações).</div><p class="muted" style="font-size:12px;line-height:1.45">A carreira fica guardada neste telemóvel/browser. Exporta uma cópia de vez em quando em Clube → Treinador → Exportar carreira.</p>
  <div class="flex"><button type="button" class="secondary-btn" onclick="shareGame()">📲 Partilhar / instalar</button><button type="button" class="primary-btn" onclick="closePeopleModal()">Vamos jogar</button></div>`);}
 function maybeShowFirstGuide(){if(!state||state.guideSeen)return;state.guideSeen=true;saveGame();setTimeout(openHelpGuide,250);}
 async function copyText(text,okMsg){try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);alert(okMsg);return true;}}catch(_){}const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy");}catch(_){}ta.remove();alert(ok?okMsg:"Copia manualmente o texto da caixa.");return ok;}
-async function shareGame(){const url=location.href.split("#")[0];const text=`Retro Futsal Manager V1.42.5 — Nomes grandes ⚽\nUm manager de futsal retro para telemóvel: táticas, quartetos, academia, balneário, rivalidades e museu do clube.\nJoga aqui: ${url}\nPara instalar: Android/Chrome → menu ⋮ → Instalar app/Adicionar ao ecrã principal. iPhone/Safari → Partilhar → Adicionar ao ecrã principal.`;if(navigator.share){try{await navigator.share({title:"Retro Futsal Manager V1.42.5",text});return;}catch(e){if(e?.name==="AbortError")return;}}openPeopleModal(`<div class="panel-title">📲 Partilhar / instalar</div><p style="line-height:1.5">Envia este texto à tropa. A carreira de cada um fica guardada no próprio telemóvel.</p><textarea id="share-text" class="feedback-box" readonly>${esc(text)}</textarea><div class="help-steps"><div class="help-step"><strong>Android / Chrome:</strong> abre o link → menu ⋮ → <strong>Instalar app</strong> ou <strong>Adicionar ao ecrã principal</strong>.</div><div class="help-step"><strong>iPhone / Safari:</strong> abre o link → <strong>Partilhar</strong> → <strong>Adicionar ao ecrã principal</strong>.</div></div><div class="flex"><button type="button" class="secondary-btn" onclick="closePeopleModal()">Fechar</button><button type="button" class="primary-btn" onclick="copyText(document.getElementById('share-text').value,'Texto de partilha copiado.')">Copiar texto</button></div>`);}
-function openFeedbackBox(){const ctx=state?`Clube: ${state.clubName} · Época ${state.season} · Jornada ${Math.min(state.round||1,TOTAL_LEAGUE_ROUNDS)} · Divisão ${state.division}`:"Sem carreira aberta";const text=`Feedback Retro Futsal Manager V1.42.5 — Nomes grandes\n${ctx}\nTelemóvel/browser: ${navigator.userAgent}\n\nO que aconteceu / sugestão:\n`;openPeopleModal(`<div class="panel-title">💬 Feedback para o Diogo</div><p class="muted" style="font-size:12px;line-height:1.45">Escreve na caixa e copia. A versão e o contexto da carreira já vão incluídos.</p><textarea id="feedback-text" class="feedback-box">${esc(text)}</textarea><div class="flex" style="margin-top:10px"><button type="button" class="secondary-btn" onclick="closePeopleModal()">Fechar</button><button type="button" class="primary-btn" onclick="copyText(document.getElementById('feedback-text').value,'Feedback copiado. Cola no grupo da tropa.')">Copiar feedback</button></div>`);}
+async function shareGame(){const url=location.href.split("#")[0];const text=`Retro Futsal Manager V1.42.6 — Época certa ⚽\nUm manager de futsal retro para telemóvel: táticas, quartetos, academia, balneário, rivalidades e museu do clube.\nJoga aqui: ${url}\nPara instalar: Android/Chrome → menu ⋮ → Instalar app/Adicionar ao ecrã principal. iPhone/Safari → Partilhar → Adicionar ao ecrã principal.`;if(navigator.share){try{await navigator.share({title:"Retro Futsal Manager V1.42.6",text});return;}catch(e){if(e?.name==="AbortError")return;}}openPeopleModal(`<div class="panel-title">📲 Partilhar / instalar</div><p style="line-height:1.5">Envia este texto à tropa. A carreira de cada um fica guardada no próprio telemóvel.</p><textarea id="share-text" class="feedback-box" readonly>${esc(text)}</textarea><div class="help-steps"><div class="help-step"><strong>Android / Chrome:</strong> abre o link → menu ⋮ → <strong>Instalar app</strong> ou <strong>Adicionar ao ecrã principal</strong>.</div><div class="help-step"><strong>iPhone / Safari:</strong> abre o link → <strong>Partilhar</strong> → <strong>Adicionar ao ecrã principal</strong>.</div></div><div class="flex"><button type="button" class="secondary-btn" onclick="closePeopleModal()">Fechar</button><button type="button" class="primary-btn" onclick="copyText(document.getElementById('share-text').value,'Texto de partilha copiado.')">Copiar texto</button></div>`);}
+function openFeedbackBox(){const ctx=state?`Clube: ${state.clubName} · Época ${state.season} · Jornada ${Math.min(state.round||1,TOTAL_LEAGUE_ROUNDS)} · Divisão ${state.division}`:"Sem carreira aberta";const text=`Feedback Retro Futsal Manager V1.42.6 — Época certa\n${ctx}\nTelemóvel/browser: ${navigator.userAgent}\n\nO que aconteceu / sugestão:\n`;openPeopleModal(`<div class="panel-title">💬 Feedback para o Diogo</div><p class="muted" style="font-size:12px;line-height:1.45">Escreve na caixa e copia. A versão e o contexto da carreira já vão incluídos.</p><textarea id="feedback-text" class="feedback-box">${esc(text)}</textarea><div class="flex" style="margin-top:10px"><button type="button" class="secondary-btn" onclick="closePeopleModal()">Fechar</button><button type="button" class="primary-btn" onclick="copyText(document.getElementById('feedback-text').value,'Feedback copiado. Cola no grupo da tropa.')">Copiar feedback</button></div>`);}
 
 /* Negociação simples nas compras */
 function negotiateCandidate(i){ensureScoutCandidates();const p=state.scoutCandidates[i];if(!p)return;ensurePeopleState(state);const negKey=`${state.season}-${state.round}`;if(state.people.negotiationKey!==negKey){state.people.negotiationKey=negKey;state.people.negotiationsThisRound=0;}if((state.people.negotiationsThisRound||0)>=3){alert("Já fizeste 3 negociações nesta jornada. Volta a negociar na próxima.");return;}if(p.negotiation?.status==="counter"){alert(`O clube vendedor já contrapropôs ${money(p.negotiation.counter)}. Podes aceitar esse valor ou contratar pelo preço normal.`);return;}if(p.negotiation?.status==="rejected"){alert("Este clube já recusou negociar. Podes contratar pelo preço pedido ou escolher outro jogador.");return;}state.people.negotiationsThisRound=(state.people.negotiationsThisRound||0)+1;const ask=p.value||valueOf(p);const offer=Math.max(1000,Math.round(ask*0.90/500)*500);if(!confirm(`Oferecer ${money(offer)} por ${p.name} (preço pedido ${money(ask)})?`))return;let chance=0.38+technicalLevel("scout")*0.05+technicalLevel("assistant")*0.02;if(p.scouted)chance+=0.06;if(validTrait(p)==="estrela")chance-=0.05;if(validTrait(p)==="trabalhador")chance+=0.04;chance=clamp(chance,0.25,0.72);const roll=Math.random();if(roll<chance){p.negotiation={status:"counter",offer,counter:offer};addInboxMessage({type:"info",title:`💬 Negociação aceite: ${p.name}`,body:`O clube vendedor aceitou <strong>${money(offer)}</strong> por <strong>${esc(p.name)}</strong>. Confirma a contratação no Mercado/Olheiros.`});alert(`Aceitaram ${money(offer)} por ${p.name}.`);}else if(roll<chance+0.34){const counter=Math.max(offer+500,Math.round(ask*0.96/500)*500);p.negotiation={status:"counter",offer,counter};addInboxMessage({type:"info",title:`💬 Contraproposta por ${p.name}`,body:`Ofereceste <strong>${money(offer)}</strong>; o clube vendedor pede <strong>${money(counter)}</strong> (preço inicial ${money(ask)}).`});alert(`Contraproposta: ${money(counter)} por ${p.name}.`);}else{p.negotiation={status:"rejected",offer,counter:null};addInboxMessage({type:"info",title:`❌ Negociação recusada: ${p.name}`,body:`O clube vendedor recusou os <strong>${money(offer)}</strong> e mantém o preço de <strong>${money(ask)}</strong>.`});alert("Recusaram negociar. O preço pedido mantém-se.");}saveGame();renderMarket();renderScouts();renderDashboard();}

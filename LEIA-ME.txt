@@ -1,64 +1,36 @@
-RETRO FUTSAL MANAGER — V1.42.5 — NOMES GRANDES
+RETRO FUTSAL MANAGER — V1.42.6 — ÉPOCA CERTA
 
-Ficheiros da versão PWA. Para publicar no GitHub/Vercel, coloca TODOS estes ficheiros na raiz do repositório, substituindo os ficheiros com o mesmo nome:
+Correção urgente de dois problemas da época: equipas com jogos desiguais na tabela e época presa a dizer "Época concluída" ainda na jornada 17.
+
+ANTES DE PUBLICAR
+Se conseguires, exporta primeiro uma cópia da carreira presa (Clube → Treinador → Exportar carreira). Depois publica os 6 ficheiros na raiz do GitHub, aguarda o Vercel e confirma V1.42.6 · Época certa. Ao abrir a carreira, a reparação acontece automaticamente e fica uma mensagem no Correio a explicar.
+
+Ficheiros da versão PWA (colocar TODOS na raiz do repositório, substituindo os com o mesmo nome):
 - index.html
 - retro-futsal-manifest.json
 - retro-futsal-sw.js
 - retro-futsal-icon-192.png
 - retro-futsal-icon-512.png
+- LEIA-ME.txt
 
-O site deve servir por HTTPS para permitir a instalação PWA. Depois do commit, aguarda que o Vercel termine o deployment. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.42.5.
+O site deve servir por HTTPS para permitir a instalação PWA. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.42.6.
 
-O QUE MUDA NESTA VERSÃO — NOMES GRANDES
-1. O nome do jogador passa a ser a primeira coisa que se lê na carta: banda de nome em destaque, apelido grande em maiúsculas e nome próprio legível, no Plantel, Mercado, Olheiros, Academia, resultados de missão e dossiê do jogador.
-2. Nomes compridos encolhem com graça e partem de linha sem esconder a identidade nem transbordar a carta no telemóvel.
-3. Auditoria de leitura: etiquetas secundárias (idade, função, traço, atributos, estados) um pouco maiores e botões das cartas com alvo de toque confortável, sem competir com o nome.
-4. Só leitura/layout: sem regras, equilíbrio, economia ou dados novos. Estado interno continua 8.5, por isso as carreiras da V1.42.4 abrem exatamente como estavam.
-5. O conforto visual (tamanho do texto) continua a funcionar e o nome acompanha essa definição.
-
-BASE VISUAL DA V1.42.3 — NOVA CARA (mantida)
-1. RETRATOS HÍBRIDOS (ESTILO C)
-- Os jogadores deixam de ser pixels 16×16 e passam a retratos cartoon originais em SVG, combináveis e estáveis: mesmo jogador, mesma cara no Plantel, Mercado, Olheiros, Academia, detalhe, editor, eventos e jogo.
-- Variedade de tons de pele, formas de rosto, penteados/cores, barba/bigode/cavanhaque, fita/óculos/boné, expressões, traço de personalidade e sinais de idade.
-- Camisola nas cores do clube (verde para GR) e número quando conhecido. Sem imagens externas nem personagens copiadas.
-- Treinadores rivais também ganham cara estável.
-- No editor, a pré-visualização atualiza ao vivo e o botão de aleatório muda também a semente do rosto.
-
-2. CARTAS DE COLECIONADOR
-- Retrato em destaque, moldura/fundo por raridade, OVR/posição/número/nome, função, traço e barras compactas VEL/REM/PAS/DRI/DEF/FIS.
-- Faixas de estado continuam óbvias: TRANSFERÍVEL, SAÍDA ACORDADA, EM OBSERVAÇÃO/OBSERVADO, resultado de missão, lesão e capitão.
-- Detalhe do jogador com retrato grande e aspeto de dossiê.
-
-3. NAVEGAÇÃO E CABEÇALHO
-- No telemóvel: barra inferior Clube · Plantel · Jogo · Treino · Mais, com ícones próprios, estado ativo, badges e margem segura.
-- “Mais” abre Liga, Calendário, Mercado, Olheiros, Estatísticas e Ajuda, mais conforto visual: tamanho do texto e reduzir animações (guardado no aparelho).
-- Cabeçalho compacto com escudo da família, clube, época/divisão, orçamento e próximo jogo. No computador mantém-se a navegação de topo.
-
-4. DIA DE JOGO E APRESENTAÇÃO DO JOGO
-- Clube abre com poster do próximo jogo: escudos gerados dos dois clubes, cara do treinador rival, competição/jornada/casa-fora, forma real registada (sem inventar resultados), objetivo, confiança, alertas e botão grande.
-- No jogo: scorebug estilo TV com escudos, resultado, minuto/parte, competição e faltas; cartões de golo com retrato do marcador quando conhecido; flash curto de golo respeitando reduzir animações/prefers-reduced-motion.
-- Resumo pós-jogo e relatório do treinador com apresentação reforçada. Motor, eventos, controlos, timeouts e táticas ficam exatamente iguais.
-
-5. ESCUDOS GERADOS E POLIMENTO
-- Escudos SVG originais e determinísticos para o teu clube (cores/iniciais escolhidas) e adversários, com formas/padrões/cores variados e leitura em tamanho pequeno.
-- Usados no poster, classificação, calendário, jogo e rivalidades/museu. O escudo da família continua a ser a identidade do jogo no início/cabeçalho; sem logótipos reais.
-- Liga com zonas de subida/descida e forma registada; dossiês de olheiros/missões e museu/armário de troféus mais cuidados; tipografia, botões e painéis consistentes.
+O QUE MUDA NESTA VERSÃO — ÉPOCA CERTA
+1. Calendário verificado e reparado ao abrir/importar a carreira e antes de jogar: 12 clubes, 22 jornadas, 6 jogos por jornada, cada clube uma vez por jornada e cada adversário duas vezes (casa/fora). IDs em falta/duplicados ou jornadas truncadas são reconstruídos sem apagar clube, orçamento, plantel, resultados nem pontos do treinador.
+2. Jogos iguais para todos: cada jornada concluída atualiza o teu clube, o adversário e as outras 10 equipas exatamente uma vez, com guarda contra dupla contagem.
+3. Carreiras já desiguais (ex.: 16 jogos teus, 2.º com 15, uma equipa com 8): os jogos em atraso entre adversários são completados de forma determinística para todas ficarem com os mesmos jogos. Os teus resultados e pontos NÃO mudam; a classificação dos adversários pode mudar com esses jogos em atraso — é a correção justa, e o título decide-se nas 22 jornadas.
+4. Nunca mais "Época concluída" antes do tempo: o fecho só aparece depois da jornada 22, com todas as equipas nos 22 jogos e a Taça resolvida. Se algo estiver inconsistente, o jogo repara e deixa continuar em vez de ficar preso.
+5. Estado interno sobe para 8.6 (registo da reparação e mensagem no Correio). Carreiras anteriores abrem e são reparadas automaticamente.
 
 O QUE FICA IGUAL
-- Sem regras, equilíbrio ou economia novas. Equipa Técnica unificada, submenus Clube/Treino, transferíveis no detalhe, observação/missões pagas, Retorta, traços/eventos/instalações/lesões/rivalidades/museu, negociação, bolas paradas/funções/quartetos/timeouts, academia/confiança/manchetes e conquistas preservados.
+- Nomes grandes nas cartas (V1.42.5), retratos híbridos, navegação inferior Clube · Plantel · Jogo · Treino · Mais, escudos gerados, equipamento uniforme, atributos de GR, posições secundárias, Equipa Técnica unificada, submenus Clube/Treino, transferíveis, observação/missões pagas, Retorta, traços/eventos/instalações/lesões/rivalidades/museu, negociação, bolas paradas/funções/quartetos/timeouts, academia/confiança/manchetes e conquistas.
 - Campo tático, quadro da Taça e divisões vivas/histórico de campeões ficam para a V1.43 — Mundo.
 - Sem salários, contratos complexos, agentes, empréstimos ou packs pagos.
 - Escudo centrado e ícones instalados mantidos byte a byte.
 
-MIGRAÇÃO DAS CARREIRAS
-- Carreiras da V1.42.2 e anteriores continuam a abrir. Estado interno 8.5; cada jogador/candidato/jovem recebe uma semente de rosto estável, guardada na carreira e no export/import.
-- Antes de testar a sério, exporta uma cópia da carreira assim que ela abrir na V1.42.4, em Clube → Treinador → Exportar carreira.
-
 TESTE RÁPIDO NO TELEMÓVEL
-1. Abre a carreira atual e confirma V1.42.5, clube, orçamento, época e jornada. Exporta backup em Clube → Treinador → Exportar carreira.
-2. Plantel: confirma que lês o nome de cada jogador à primeira, sem procurar; repara nos nomes mais compridos e nas faixas de estado.
-3. Mercado/Olheiros/Academia: confirma o nome em destaque também nos candidatos e jovens.
-4. Toca num jogador: dossiê com nome grande; confirma GR com REF/AGI/POS/CON/PÉS/FIS e posição secundária.
-5. Barra inferior: Clube · Plantel · Jogo · Treino · Mais; em Mais, testa Texto maior e confirma que as cartas continuam legíveis.
-6. Joga uma partida completa e confirma que está tudo como antes.
-7. Se estiver bom, partilha com a tropa pelo botão Partilhar/instalar e recolhe o feedback deles.
+1. Exporta backup da carreira presa, se conseguires, antes de publicar.
+2. Publica, abre e confirma V1.42.6 · Época certa.
+3. Se estavas preso na jornada 17: confirma que aparece o adversário da jornada 17 e que consegues preparar o jogo.
+4. Liga: confirma que todas as equipas têm o mesmo número de jogos (J) e lê a mensagem de reparação no Correio.
+5. Joga até à jornada 22 e confirma que só então aparece o fecho da época; fecha e confirma a época 2 na jornada 1.
