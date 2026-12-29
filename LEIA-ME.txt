@@ -1,4 +1,4 @@
-RETRO FUTSAL MANAGER — V1.42.4 — CADA UM NO SEU LUGAR
+RETRO FUTSAL MANAGER — V1.42.5 — NOMES GRANDES
 
 Ficheiros da versão PWA. Para publicar no GitHub/Vercel, coloca TODOS estes ficheiros na raiz do repositório, substituindo os ficheiros com o mesmo nome:
 - index.html
@@ -7,15 +7,14 @@ Ficheiros da versão PWA. Para publicar no GitHub/Vercel, coloca TODOS estes fic
 - retro-futsal-icon-192.png
 - retro-futsal-icon-512.png
 
-O site deve servir por HTTPS para permitir a instalação PWA. Depois do commit, aguarda que o Vercel termine o deployment. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.42.4.
+O site deve servir por HTTPS para permitir a instalação PWA. Depois do commit, aguarda que o Vercel termine o deployment. Se a aplicação instalada mostrar a versão antiga, fecha-a completamente e volta a abrir; o service worker usa uma cache nova para a V1.42.5.
 
-O QUE MUDA NESTA VERSÃO — CADA UM NO SEU LUGAR
-1. Barra inferior: Clube · Plantel · Jogo · Treino · Mais. Mercado em Mais, junto aos Olheiros, com alertas preservados.
-2. Escudos gerados mais reconhecíveis pelas cores/padrões/iniciais de cada clube — sem símbolos oficiais copiados.
-3. Equipamento uniforme: todo o plantel/academia usa o mesmo desenho de camisola nas cores do clube; GR com cor própria e o mesmo desenho. Mercado/Olheiros usam kit neutro consistente por competição.
-4. Guarda-redes com atributos próprios REF/AGI/POS/CON/PÉS/FIS em cartas, detalhe, editor, mercado, olheiros, academia, treino, relatório e motor de jogo. Carreiras antigas convertem sem salto de OVR.
-5. Posições secundárias: cartas FIX/ALA etc., familiaridade %, penalização pequena na secundária e maior fora das duas, aviso no pré-jogo, escolha automática sensata e crescimento a jogar/treinar. Editor e detalhe permitem trocar a secundária.
-Estado interno 8.5; carreiras da V1.42.3 e anteriores abrem migradas.
+O QUE MUDA NESTA VERSÃO — NOMES GRANDES
+1. O nome do jogador passa a ser a primeira coisa que se lê na carta: banda de nome em destaque, apelido grande em maiúsculas e nome próprio legível, no Plantel, Mercado, Olheiros, Academia, resultados de missão e dossiê do jogador.
+2. Nomes compridos encolhem com graça e partem de linha sem esconder a identidade nem transbordar a carta no telemóvel.
+3. Auditoria de leitura: etiquetas secundárias (idade, função, traço, atributos, estados) um pouco maiores e botões das cartas com alvo de toque confortável, sem competir com o nome.
+4. Só leitura/layout: sem regras, equilíbrio, economia ou dados novos. Estado interno continua 8.5, por isso as carreiras da V1.42.4 abrem exatamente como estavam.
+5. O conforto visual (tamanho do texto) continua a funcionar e o nome acompanha essa definição.
 
 BASE VISUAL DA V1.42.3 — NOVA CARA (mantida)
 1. RETRATOS HÍBRIDOS (ESTILO C)
@@ -56,10 +55,10 @@ MIGRAÇÃO DAS CARREIRAS
 - Antes de testar a sério, exporta uma cópia da carreira assim que ela abrir na V1.42.4, em Clube → Treinador → Exportar carreira.
 
 TESTE RÁPIDO NO TELEMÓVEL
-1. Abre a carreira atual e confirma V1.42.4, clube, orçamento, época e jornada. Exporta backup.
-2. Clube: confirma poster do próximo jogo, escudos, treinador rival e botão grande.
-3. Plantel: confirma retratos/cartas/barras; toca num jogador e confirma dossiê; edita o aspeto e testa aleatório.
-4. Barra inferior: Clube · Plantel · Jogo · Treino · Mais; confirma Treino (Sessão/Campo/Liderança) em baixo e, em Mais, Mercado junto aos Olheiros, mais Liga/Calendário/Estatísticas/Ajuda e Texto/Animações.
-5. Mercado/Olheiros/Academia: confirma caras estáveis e marcadores de observação/missão.
-6. Joga uma partida: confirma scorebug, cartão de golo com cara, timeout e resumo/relatório pós-jogo.
-7. Confirma Feedback e Partilhar/instalar com texto V1.42.4.
+1. Abre a carreira atual e confirma V1.42.5, clube, orçamento, época e jornada. Exporta backup em Clube → Treinador → Exportar carreira.
+2. Plantel: confirma que lês o nome de cada jogador à primeira, sem procurar; repara nos nomes mais compridos e nas faixas de estado.
+3. Mercado/Olheiros/Academia: confirma o nome em destaque também nos candidatos e jovens.
+4. Toca num jogador: dossiê com nome grande; confirma GR com REF/AGI/POS/CON/PÉS/FIS e posição secundária.
+5. Barra inferior: Clube · Plantel · Jogo · Treino · Mais; em Mais, testa Texto maior e confirma que as cartas continuam legíveis.
+6. Joga uma partida completa e confirma que está tudo como antes.
+7. Se estiver bom, partilha com a tropa pelo botão Partilhar/instalar e recolhe o feedback deles.
